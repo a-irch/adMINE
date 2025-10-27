@@ -14,17 +14,26 @@ const hasChanges = computed(() => {
 })
 
 const saveChanges = async () : Promise<void> => {
-  if (!properties.value || !hasChanges) return;
-  await updateServerProperties(properties.value)
-  original.value = structuredClone(properties.value)
+  if (!properties.value || !hasChanges.value) return;
+  
+  try {
+    await updateServerProperties(properties.value)
+    original.value = JSON.parse(JSON.stringify(properties.value))
+  } catch (error) {
+    console.error('Erreur lors de la sauvegarde:', error)
+  }
+}
+
+const resetChanges = (): void => {
+  if (!original.value) return;
+  properties.value = JSON.parse(JSON.stringify(original.value))
 }
 
 onMounted(async () => {
   const data = await fetchServerProperties()
-  properties.value = data
-  original.value = structuredClone(data)
+  properties.value = JSON.parse(JSON.stringify(data))
+  original.value = JSON.parse(JSON.stringify(data))
 })
-
 </script>
 
 <template>
@@ -68,10 +77,11 @@ onMounted(async () => {
     <UAlert
       v-if="hasChanges"
       class="fixed bottom-0 left-0 right-0 z-50 bg-zinc-700 text-white py-3 px-6 flex items-center justify-between"
-      title="Heads up!"
-      description="You can change the primary color in your app config."
+      title="You have pending changes"
+      description="Save your modifications to apply them or reset to discard."
       orientation="horizontal"
       :actions="[
+        {label: 'Reset', color: 'neutral', variant: 'ghost', onClick: resetChanges }, 
         {label: 'Save Changes', color: 'neutral', onClick: saveChanges }, 
       ]"
     />
