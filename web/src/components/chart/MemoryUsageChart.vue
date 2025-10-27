@@ -1,0 +1,51 @@
+<script setup lang="ts">
+import type { Usage } from '@admine/shared/types/server';
+import { formatBytes } from '@admine/shared/utils/format';
+import { VisArea, VisAxis, VisLine, VisPlotline, VisXYContainer } from '@unovis/vue';
+
+    const { history, maxRam } = defineProps<{ history: Usage[], maxRam?: number}>();
+
+    const xAccessor = (d: Usage): Date => new Date(d.date);
+    const yAccessor = (d: Usage): number => d.usage;
+</script>
+
+<template>
+    <div class="h-80 w-full">
+        <h2 class="text-2xl text-center">CPU Usage</h2>
+
+        <VisXYContainer :data="history">
+
+            <VisPlotline v-if="maxRam" :value="maxRam"/>
+
+            <VisLine 
+                color="#00d5be"
+                :x="xAccessor" 
+                :y="yAccessor" 
+            />
+
+            <VisArea 
+                :x="xAccessor" 
+                :y="yAccessor" 
+                :y0="0"
+                color="#00d5be"
+                :opacity="0.1"
+            />
+
+            <VisAxis
+                type='x'
+                :tick-format="(timestamp: number) => new Date(timestamp).toLocaleTimeString()"
+                :num-ticks="6"
+                :gridLine="false"
+                label="Time"
+            />
+
+            <VisAxis
+                type='y'
+                :tick-format="(bytes: number) => `${formatBytes(bytes).value} ${formatBytes(bytes).units}`"
+                :num-ticks="4"
+                :gridLine="false"
+                label="RAM usage"
+            />
+        </VisXYContainer>
+    </div>
+</template>

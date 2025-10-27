@@ -1,0 +1,32 @@
+{
+  "name": "admine",
+  "version": "1.0.0",
+  "description": "Web GUI for Minecraft server deployment and administration.",
+  "workspaces": [
+    "./*"
+  ],
+  "scripts": {
+    "dev:api": "npm run dev --workspace=api",
+    "dev:web": "npm run dev --workspace=web",
+    "dev": "concurrently \"npm:dev:api\" \"npm:dev:web\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/a-irch/adMINE.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/a-irch/adMINE/issues"
+  },
+  "homepage": "https://github.com/a-irch/adMINE#readme",
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  },
+  "dependencies": {
+    "@admine/shared": "^1.0.0",
+    "@unovis/ts": "^1.6.1",
+    "@unovis/vue": "^1.6.1"
+  }
+}
