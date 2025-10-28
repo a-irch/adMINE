@@ -4,6 +4,11 @@ import { ServerPropertiesFields } from '@admine/shared/utils/properties'
 import { useConfig } from '@/composables/useConfig'
 import type { ServerProperties } from '@admine/shared/types/config';
 
+const { showSuccessToast, showErrorToast } = defineProps<{
+  showSuccessToast : () => void
+  showErrorToast : () => void
+}>()
+
 const { fetchServerProperties, updateServerProperties } = useConfig();
 const properties = ref<ServerProperties>();
 const original = ref<ServerProperties>();
@@ -19,7 +24,9 @@ const saveChanges = async () : Promise<void> => {
   try {
     await updateServerProperties(properties.value)
     original.value = JSON.parse(JSON.stringify(properties.value))
+    showSuccessToast();
   } catch (error) {
+    showErrorToast();
     console.error('Erreur lors de la sauvegarde:', error)
   }
 }

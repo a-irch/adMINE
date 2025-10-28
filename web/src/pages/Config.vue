@@ -1,14 +1,53 @@
 <script setup lang="ts">
+import { useWebSocket } from '@/composables/useWebSocket';
 
+
+    const toast = useToast();
+    const { serverStatus } = useWebSocket();
+
+    const showSuccessToast = () : void => {
+        if (serverStatus.value !== "online") {
+            toast.add({
+                title: 'Configuration saved !',
+                description: 'New server configuration have been well saved',
+                icon: 'i-lucide-circle-check',
+                color: "success"
+            })
+        } else {
+            toast.add({
+                title: 'Configuration saved !',
+                description: 'New server configuration have been well saved. Restart the server to apply changes',
+                icon: 'i-lucide-circle-check',
+                color: "info", 
+                actions: [{
+                    icon: 'i-lucide-refresh-cw',
+                    label: 'Restart server',
+                    color: 'neutral',
+                    onClick: () => {
+                    }
+                }]
+            })
+        }
+    }
+    const showErrorToast = () : void => {
+        if (serverStatus.value !== "online") {
+            toast.add({
+                title: 'Error while saving changes',
+                description: 'An error happend while saving new server configuration. No changes saved',
+                icon: 'i-lucide-circle-x',
+                color: "error"
+            })
+        }
+    }
 </script>
 
 <template>
-    <UCard>
+    <UCard class="mb-8">
         <template #header>
             <h1 class="text-4xl">Config</h1>
         </template>
         <template #default>
-            <ServerPropertiesForm />
+            <ServerPropertiesForm :show-success-toast="showSuccessToast" :show-error-toast="showErrorToast"/>
         </template>
     </UCard>
 </template>

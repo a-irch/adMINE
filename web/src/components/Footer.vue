@@ -18,7 +18,7 @@
 
     <template #right>
       <UButton
-        to="https://github.com/a-irch"
+        to="https://github.com/a-irch/adMINE"
         target="_blank"
         icon="simple-icons:github"
         aria-label="GitHub"
