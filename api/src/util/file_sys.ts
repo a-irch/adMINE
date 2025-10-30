@@ -1,21 +1,13 @@
-import * as fs from 'fs/promises';
+import { readdirSync, statSync } from 'fs'
 import * as path from 'path';
 
-export const getFolderSize = async (folderPath: string) : Promise<number> => {
-    const entries = await fs.readdir(folderPath, { withFileTypes: true });
-
-    const entryPromises = entries.map(async (entry) => {
-        const fullPath = path.join(folderPath, entry.name);
-
-        if (entry.isDirectory()) {
-            return getFolderSize(fullPath);
-        } else if (entry.isFile()) {
-            const stats = await fs.stat(fullPath);
-            return stats.size;
-        }
-        return 0;
-    });
-    const allSizes = await Promise.all(entryPromises);
-
-    return allSizes.reduce((accumulator, currentSize) => accumulator + currentSize, 0);
-}
+export const getFolderSize = (dir: string): number => {
+    let total = 0
+    const entries = readdirSync(dir, { withFileTypes: true })
+    for (const entry of entries) {
+      const fullPath = path.join(dir, entry.name)
+      const stat = statSync(fullPath)
+      total += stat.isDirectory() ? getFolderSize(fullPath) : stat.size
+    }
+    return total
+  }

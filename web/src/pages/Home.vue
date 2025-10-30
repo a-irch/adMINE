@@ -1,19 +1,13 @@
 <script setup lang="ts">
-    import { computed, onMounted, ref } from "vue";
+    import { computed, onMounted } from "vue";
     import { useWebSocket } from '@/composables/useWebSocket'
     import StatusBadge from "../components/minecraft_server/StatusBadge.vue";
     import { config } from "../../project_config";
-    import { useMapInfo } from "@/composables/useMapInfo";
     import { formatMinecraftTime } from "@admine/shared/utils/format";
-    import type { BytesValue } from "@admine/shared/types/server";
 
-    const { serverStatus, memoryUsage, cpuUsage, playerList, gameTime } = useWebSocket();
-    const { fetchMapSize } = useMapInfo();
-
-    const mapSize = ref<BytesValue>({value: 0, units: "Bytes"});
+    const { serverStatus, memoryUsage, cpuUsage, playerList, gameTime, storageDistribution } = useWebSocket();
 
     onMounted(async () => {
-        mapSize.value = await fetchMapSize();
     })
 
     const handleStart = () => {
@@ -71,18 +65,23 @@
                 <UButton :disabled="disableStop" @click="handleStop">Stop</UButton>
             </div>
 
-            <div class="flex flex-col md:flex-row gap-4 w-full">
-                <div class="w-full md:w-1/2">
-                    <MemoryUsageChart :history="memoryUsage" :max-ram="1196000000"/>
+            
+            <div class="m-4">
+                <div class="flex flex-col md:flex-row gap-4 w-full">
+                    <div class="w-full md:w-1/2">
+                        <MemoryUsageChart :history="memoryUsage" :max-ram="1196000000"/>
+                    </div>
+                    <div class="w-full md:w-1/2">
+                        <CPUUsageChart :history="cpuUsage" />
+                    </div>
                 </div>
-                <div class="w-full md:w-1/2">
-                    <CPUUsageChart :history="cpuUsage" />
-                </div>
+                <StorageDistributionChart :storage-distribution="storageDistribution" />
             </div>
+            
+            
             
 
             <div>
-                <p>map size : {{`${mapSize.value} ${mapSize.units}`}}</p>
                 <p>{{ gameTime }}</p>
                 <p>{{ `Day ${formattedTime.day} - ${formattedTime.hour.hours} : ${formattedTime.hour.minutes}` }}</p>
             </div>

@@ -1,7 +1,6 @@
-import pidusage from 'pidusage';
-
 import { ServerProcessManager } from './server_process_manager';
 import { ResourcesUsage, ServerStatus } from '@admine/shared/types/server';
+import { readdirSync, statSync } from 'fs'
 import { RconManager } from './rcon_manager';
 import { GameService } from './game_service';
 
@@ -9,6 +8,9 @@ import { getFolderSize } from '../util/file_sys';
 import path from 'path';
 import EventEmitter from 'events';
 import logger from '../config/logger';
+import pidusage from 'pidusage';
+
+import type { StorageDistribution } from '@admine/shared/types/server';
 
 export class MinecraftServer extends EventEmitter {
     private status: ServerStatus = "offline";
@@ -101,14 +103,61 @@ export class MinecraftServer extends EventEmitter {
         }
     }
 
-    public async getMapSize(): Promise<number> {
-        try {
-            const mapSize = await getFolderSize(path.join(this.serverPath, "world"));
-            return mapSize; //bytes
-        } catch (error) {
-            throw new Error("Something went wrong while computing map size")
-        }
+    public getStorageUsage(): StorageDistribution {
+    const data: StorageDistribution = {
+      total: 0,
+      logs: 0,
+      libraries: 0,
+      versions: 0,
+      configs: 0,
+      serverJar: 0,
+      maps: [],
     }
+
+    const files = readdirSync(this.serverPath)
+    for (const file of files) {
+      const filePath = path.join(this.serverPath, file)
+      const stat = statSync(filePath)
+
+      if (stat.isDirectory()) {
+        switch (file) {
+          case 'maps': {
+            const maps = readdirSync(filePath)
+            for (const mapName of maps) {
+              const mapPath = path.join(filePath, mapName)
+              if (statSync(mapPath).isDirectory()) {
+                const size = getFolderSize(mapPath)
+                data.maps.push({mapName , size})
+                data.total += size
+              }
+            }
+            break
+          }
+
+          case 'logs':
+          case 'libraries':
+          case 'versions': {
+            const size = getFolderSize(filePath)
+            data[file] += size
+            data.total += size
+            break
+          }
+        }
+      } else if (file === 'server.jar') {
+        data.serverJar += stat.size
+        data.total += stat.size
+      } else if (
+        file.endsWith('.json') ||
+        file.endsWith('.properties') ||
+        file.endsWith('.txt')
+      ) {
+        data.configs += stat.size
+        data.total += stat.size
+      }
+    }
+
+    return data
+  }
 
     public getGameService() : GameService {
         return this.gameService;
