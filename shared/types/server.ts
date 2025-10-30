@@ -17,3 +17,18 @@ export interface BytesValue {
     value : number;
     units : Units;
 }
+
+export interface MapStorage {
+    mapName : string;
+    size: number,
+}
+
+export interface StorageDistribution {
+  total: number
+  logs: number
+  libraries: number
+  versions: number
+  configs: number
+  serverJar: number
+  maps: MapStorage[]
+}

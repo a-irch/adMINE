@@ -1,7 +1,7 @@
 import { Server as SocketIOServer, Socket } from "socket.io";
 import { MinecraftServer } from "./minecraft_server";
 import { ServerProcessManager } from "./server_process_manager";
-import { ResourcesUsage } from "@admine/shared/types/server";
+import { ResourcesUsage, StorageDistribution } from "@admine/shared/types/server";
 import { GameTime, PlayerList } from "@admine/shared/types/game";
 import logger from "../config/logger";
 
@@ -74,13 +74,15 @@ export class WebSocketManager {
         this.pollingInterval = setInterval(async () => {
             if (this.mcServer.getStatus() === 'online') {
                 try {
-                    const [resources, time, players] = await Promise.all([
+                    const [resources, storage, time, players] = await Promise.all([
                         this.mcServer.getResources(),
+                        this.mcServer.getStorageUsage(),
                         this.mcServer.getGameService().getTime(),
                         this.mcServer.getGameService().getPlayers(),
                     ]);
 
                     this.io.emit('server:resources', resources as ResourcesUsage);
+                    this.io.emit('server:storage', storage as StorageDistribution)
                     this.io.emit('game:time', time as number);
                     this.io.emit('game:players', players as PlayerList);
 

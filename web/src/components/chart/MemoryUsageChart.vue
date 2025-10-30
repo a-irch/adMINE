@@ -11,7 +11,7 @@ import { VisArea, VisAxis, VisLine, VisPlotline, VisXYContainer } from '@unovis/
 
 <template>
     <div class="h-80 w-full">
-        <h2 class="text-2xl text-center">CPU Usage</h2>
+        <h2 class="text-2xl font-semibold text-center">Memory Usage</h2>
 
         <VisXYContainer :data="history">
 

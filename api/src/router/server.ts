@@ -21,10 +21,10 @@ export const createServerRouter = (mcServer : MinecraftServer) : Router => {
         }
     })
 
-    router.get("/size", async (req: Request, res: Response) => {
+    router.get("/storage", async (req: Request, res: Response) => {
         try {
-            const size = await mcServer.getMapSize();
-            res.status(200).json({size})
+            const size = await mcServer.getStorageUsage();
+            res.status(200).json(size)
         } catch (error : any) {
             res.status(400).json({message : error.message})
         }

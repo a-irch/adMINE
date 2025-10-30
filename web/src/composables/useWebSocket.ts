@@ -1,7 +1,7 @@
 import { onMounted, onUnmounted, ref, type Ref } from "vue";
 import { config } from "../../project_config";
 import { io, Socket } from "socket.io-client";
-import { type ServerStatus, type ResourcesUsage, type Usage} from '@admine/shared/types/server' 
+import { type ServerStatus, type ResourcesUsage, type Usage, type StorageDistribution} from '@admine/shared/types/server' 
 import { type PlayerList } from "@admine/shared/types/game";
 
 const API_URL = config.API_URL;
@@ -12,6 +12,7 @@ export const useWebSocket = () : {
     consoleLogs: Ref<string[]>, 
     memoryUsage: Ref<Usage[]>;
     cpuUsage: Ref<Usage[]>;
+    storageDistribution : Ref<StorageDistribution|undefined>;
     playerList: Ref<PlayerList>;
     gameTime: Ref<number>;
     sendCommand: (command: string) => void
@@ -21,6 +22,7 @@ export const useWebSocket = () : {
     const socket = ref<Socket>();
     const memoryUsage = ref<Usage[]>([]);
     const cpuUsage = ref<Usage[]>([]);
+    const storageDistribution = ref<StorageDistribution>();
     const consoleLogs = ref<string[]>([]);
     const playerList = ref<PlayerList>({online: 0, max: 0, list: []});
     const gameTime = ref<number>(0);
@@ -45,6 +47,9 @@ export const useWebSocket = () : {
         socket.value.on('server:resources', (usage : ResourcesUsage) => {
             memoryUsage.value.push({ date: usage.date, usage : usage.memoryUsage});
             cpuUsage.value.push({ date: usage.date, usage : usage.cpuUsage});
+        })
+        socket.value.on('server:storage', (storage : StorageDistribution) => {
+            storageDistribution.value = storage;
         })
 
         socket.value.on('game:players', (list : PlayerList) => {
@@ -83,6 +88,7 @@ export const useWebSocket = () : {
         consoleLogs,
         memoryUsage,
         cpuUsage,
+        storageDistribution,
         playerList,
         gameTime,
         sendCommand,
