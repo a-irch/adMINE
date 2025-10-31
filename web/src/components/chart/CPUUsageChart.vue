@@ -12,7 +12,10 @@ import { VisArea, VisAxis, VisLine, VisPlotline, VisXYContainer } from '@unovis/
     <div class="h-80 w-full">
         <h2 class="text-2xl font-semibold text-center">CPU Usage</h2>
 
-        <VisXYContainer :data="history">
+        <VisXYContainer 
+            :data="history"
+            :y-domain="[0,200]"    
+        >
 
             <VisPlotline :value="100"/>
 
@@ -41,7 +44,7 @@ import { VisArea, VisAxis, VisLine, VisPlotline, VisXYContainer } from '@unovis/
             <VisAxis
                 type='y'
                 :tick-format="(bytes: number) => `${bytes} %`"
-                :num-ticks="3"
+                :num-ticks="5"
                 :gridLine="false"
                 label="CPU Usage"
             />
