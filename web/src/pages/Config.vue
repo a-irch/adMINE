@@ -47,6 +47,9 @@ import { useWebSocket } from '@/composables/useWebSocket';
             <h1 class="text-4xl">Config</h1>
         </template>
         <template #default>
+            <h2 class="text-2xl font-semibold mb-4 mt-2">adMINE Config</h2>
+            <AdMINEConfigForm />
+            <h2 class="text-2xl font-semibold mb-4 mt-2">Minecraft Server Config</h2>
             <ServerPropertiesForm :show-success-toast="showSuccessToast" :show-error-toast="showErrorToast"/>
         </template>
     </UCard>

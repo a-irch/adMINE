@@ -69,7 +69,7 @@
             <div class="m-4">
                 <div class="flex flex-col md:flex-row gap-4 w-full">
                     <div class="w-full md:w-1/2">
-                        <MemoryUsageChart :history="memoryUsage" :max-ram="1196000000"/>
+                        <MemoryUsageChart :history="memoryUsage" :max-ram="2048000000*1.4"/>
                     </div>
                     <div class="w-full md:w-1/2">
                         <CPUUsageChart :history="cpuUsage" />
@@ -77,14 +77,11 @@
                 </div>
                 <StorageDistributionChart :storage-distribution="storageDistribution" />
             </div>
-            
-            
-            
 
-            <div>
+            <!-- <div>
                 <p>{{ gameTime }}</p>
                 <p>{{ `Day ${formattedTime.day} - ${formattedTime.hour.hours} : ${formattedTime.hour.minutes}` }}</p>
-            </div>
+            </div> -->
 
             <div class="flex flex-col md:flex-row gap-2">
                 <div class="w-full md:w-1/3">

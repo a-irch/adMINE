@@ -3,7 +3,7 @@ import type { Usage } from '@admine/shared/types/server';
 import { formatBytes } from '@admine/shared/utils/format';
 import { VisArea, VisAxis, VisLine, VisPlotline, VisXYContainer } from '@unovis/vue';
 
-    const { history, maxRam } = defineProps<{ history: Usage[], maxRam?: number}>();
+    const { history, maxRam } = defineProps<{ history: Usage[], maxRam: number}>();
 
     const xAccessor = (d: Usage): Date => new Date(d.date);
     const yAccessor = (d: Usage): number => d.usage;
@@ -13,7 +13,10 @@ import { VisArea, VisAxis, VisLine, VisPlotline, VisXYContainer } from '@unovis/
     <div class="h-80 w-full">
         <h2 class="text-2xl font-semibold text-center">Memory Usage</h2>
 
-        <VisXYContainer :data="history">
+        <VisXYContainer 
+            :data="history"
+            :y-domain="[0,maxRam*1.1]"    
+        >
 
             <VisPlotline v-if="maxRam" :value="maxRam"/>
 
@@ -34,7 +37,7 @@ import { VisArea, VisAxis, VisLine, VisPlotline, VisXYContainer } from '@unovis/
             <VisAxis
                 type='x'
                 :tick-format="(timestamp: number) => new Date(timestamp).toLocaleTimeString()"
-                :num-ticks="6"
+                :num-ticks="4"
                 :gridLine="false"
                 label="Time"
             />
@@ -42,7 +45,7 @@ import { VisArea, VisAxis, VisLine, VisPlotline, VisXYContainer } from '@unovis/
             <VisAxis
                 type='y'
                 :tick-format="(bytes: number) => `${formatBytes(bytes).value} ${formatBytes(bytes).units}`"
-                :num-ticks="4"
+                :num-ticks="5"
                 :gridLine="false"
                 label="RAM usage"
             />
