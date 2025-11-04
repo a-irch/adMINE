@@ -4,8 +4,6 @@ import config from "../config/config";
 
 export class ServerProcessManager extends EventEmitter {
     private process : ChildProcess | null = null;
-    private lastStart : Date | null = null;
-    private lastStop : Date | null = null;
 
     public start(serverPath: string, jarFile: string, memory: string) : void {
         if (this.process) {
@@ -21,7 +19,6 @@ export class ServerProcessManager extends EventEmitter {
             const log = data.toString();
             this.emit('console-output', log);
             if (log.includes("Done")) {
-                this.lastStart = new Date();
                 this.emit('online');
             }
             if (log.includes("joined the game") || log.includes("left the game")) {
@@ -31,7 +28,6 @@ export class ServerProcessManager extends EventEmitter {
 
         this.process.on('close', () => {
             this.process = null;
-            this.lastStop = new Date();
             this.emit('offline');
         });
 
@@ -58,12 +54,5 @@ export class ServerProcessManager extends EventEmitter {
 
     public getPID() : number | undefined {
         return this.process?.pid;
-    }
-
-    public getLastStop() : Date | null {
-        return this.lastStop;
-    }
-    public getLastStart() : Date | null {
-        return this.lastStart;
     }
 } 

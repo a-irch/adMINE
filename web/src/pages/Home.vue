@@ -5,7 +5,7 @@
     import { config } from "../../project_config";
     import { formatMinecraftTime } from "@admine/shared/utils/format";
 
-    const { serverStatus, memoryUsage, cpuUsage, playerList, gameTime, storageDistribution } = useWebSocket();
+    const { serverStatus, statusChange, memoryUsage, cpuUsage, playerList, gameTime, storageDistribution } = useWebSocket();
 
     onMounted(async () => {
     })
@@ -47,6 +47,13 @@
     const disableStop = computed(() => serverStatus.value !== "online")
     const disableStart = computed(() => serverStatus.value !== "offline")
 
+    const upTime = computed(() => {
+        if (serverStatus.value === "online" || serverStatus.value === "stopping") 
+            return `running since ${new Date(statusChange.value).toLocaleString()}`
+        else if (serverStatus.value === "offline" || serverStatus.value == "starting") 
+            return `stopped since ${new Date(statusChange.value).toLocaleString()}`
+    })
+
     const formattedTime = computed(() => formatMinecraftTime(gameTime.value))
 </script>
 
@@ -54,7 +61,10 @@
     <UCard>
         <template #header>
             <div class="flex justify-between">
-                <h1 class="text-4xl">My Server</h1>
+                <div>
+                    <h1 class="text-3xl font-bold">My Server</h1>
+                    <p class="text-sm">{{ upTime }}</p>
+                </div>
                 <StatusBadge size="lg" :status="serverStatus"/>
             </div>
         </template>

@@ -1,13 +1,14 @@
 import { onMounted, onUnmounted, ref, type Ref } from "vue";
 import { config } from "../../project_config";
 import { io, Socket } from "socket.io-client";
-import { type ServerStatus, type ResourcesUsage, type Usage, type StorageDistribution} from '@admine/shared/types/server' 
+import type { ServerStatus, ServerStatusChange, ResourcesUsage, Usage, StorageDistribution} from '@admine/shared/types/server' 
 import { type PlayerList } from "@admine/shared/types/game";
 
 const API_URL = config.API_URL;
 
 export const useWebSocket = () : {
     serverStatus : Ref<ServerStatus>, 
+    statusChange: Ref<Date>,
     connected: Ref<boolean>, 
     consoleLogs: Ref<string[]>, 
     memoryUsage: Ref<Usage[]>;
@@ -18,6 +19,7 @@ export const useWebSocket = () : {
     sendCommand: (command: string) => void
 } => {
     const serverStatus = ref<ServerStatus>('offline');
+    const statusChange = ref<Date>(new Date());
     const connected = ref<boolean>(false);
     const socket = ref<Socket>();
     const memoryUsage = ref<Usage[]>([]);
@@ -36,8 +38,9 @@ export const useWebSocket = () : {
             consoleLogs.value.push("[adMINE INFO] Connected to Minecraft server console !");
         })
 
-        socket.value.on('server:status', (status: ServerStatus) => {
-            serverStatus.value = status;
+        socket.value.on('server:status', (status: ServerStatusChange) => {
+            serverStatus.value = status.status;
+            statusChange.value = status.lastChanged;
         })
 
         socket.value.on('server:console_log', (newLine: string) => {
@@ -84,6 +87,7 @@ export const useWebSocket = () : {
 
     return {
         serverStatus,
+        statusChange,
         connected,
         consoleLogs,
         memoryUsage,

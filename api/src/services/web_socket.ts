@@ -102,6 +102,9 @@ export class WebSocketManager {
     }
 
     private async sendInitialData(socket: Socket): Promise<void> {
-        socket.emit('server:status', this.mcServer.getStatus());
+        socket.emit('server:status', {
+            "status" : this.mcServer.getStatus(),
+            "lastChanged" : this.mcServer.getStatusChange()
+        });
     }
 }

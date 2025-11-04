@@ -14,6 +14,7 @@ import type { StorageDistribution } from '@admine/shared/types/server';
 
 export class MinecraftServer extends EventEmitter {
     private status: ServerStatus = "offline";
+    private statusChange : Date = new Date();
 
     constructor(
         private readonly processManager: ServerProcessManager,
@@ -29,21 +30,23 @@ export class MinecraftServer extends EventEmitter {
     private setupEventListeners(): void {
         this.processManager.on('starting', () => {
             this.status = 'starting';
-            this.emit('status-change', this.status);
+            this.emit('status-change', { status: this.status, lastChanged: this.statusChange });
         });
         this.processManager.on('online', () => {
             this.status = 'online';
-            this.emit('status-change', this.status);
+            this.statusChange = new Date();
+            this.emit('status-change', { status: this.status, lastChanged: this.statusChange });
             this.rconManager.connect().catch(err => logger.error("RCON auto-connect failed:", err));
         });
         this.processManager.on('stopping', () => {
             this.status = 'stopping';
-            this.emit('status-change', this.status); 
+            this.emit('status-change', { status: this.status, lastChanged: this.statusChange });  
             this.rconManager.disconnect();
         });
         this.processManager.on('offline', () => {
             this.status = 'offline';
-            this.emit('status-change', this.status); 
+            this.statusChange = new Date();
+            this.emit('status-change', { status: this.status, lastChanged: this.statusChange });
         });
         this.processManager.on('error', (err) => logger.error("Server Process Error:", err));
     }
@@ -74,9 +77,6 @@ export class MinecraftServer extends EventEmitter {
     }
 
     public getStatus = (): ServerStatus => this.status;
-
-    public getLastStart = () : Date | null => this.processManager.getLastStart();
-    public getLastStop = () : Date | null => this.processManager.getLastStop();
 
     public async getResources() : Promise<ResourcesUsage | null> {
         if (this.status !== "online") {
@@ -161,5 +161,9 @@ export class MinecraftServer extends EventEmitter {
 
     public getGameService() : GameService {
         return this.gameService;
+    }
+
+    public getStatusChange() : Date {
+      return this.statusChange;
     }
 }

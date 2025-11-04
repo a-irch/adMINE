@@ -1,5 +1,10 @@
 export type ServerStatus = "offline" | "starting" | "online" | "stopping";
 
+export interface ServerStatusChange {
+    status : ServerStatus;
+    lastChanged : Date;
+}
+
 export interface ResourcesUsage {
     date : Date;
     cpuUsage : number;

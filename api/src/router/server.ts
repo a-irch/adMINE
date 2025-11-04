@@ -7,8 +7,6 @@ export const createServerRouter = (mcServer : MinecraftServer) : Router => {
     router.get("/status", (req : Request, res : Response) => {
         res.status(200).json({
             status: mcServer.getStatus(),
-            lastStart : mcServer.getLastStart(),
-            lastStop : mcServer.getLastStop()
         });
     });
 
