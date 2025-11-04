@@ -1,48 +1,21 @@
 <script setup lang="ts">
-    import { computed, onMounted } from "vue";
+    import { computed } from "vue";
     import { useWebSocket } from '@/composables/useWebSocket'
     import StatusBadge from "../components/minecraft_server/StatusBadge.vue";
-    import { config } from "../../project_config";
     import { formatMinecraftTime } from "@admine/shared/utils/format";
+    import { useServerControls } from "@/composables/useServerControls";
+
+    const toast = useToast();
 
     const { serverStatus, statusChange, memoryUsage, cpuUsage, playerList, gameTime, storageDistribution } = useWebSocket();
+    const { startServer, stopServer } = useServerControls(toast.add);
 
-    onMounted(async () => {
-    })
 
-    const handleStart = () => {
-        fetch(
-            config.API_URL + "/server/start",
-            {
-                method: "POST",
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(
-                    {
-                        "init_memory": 1024,
-                        "max_memory": 2048
-                    }
-                )
-            })
-            .then(response => response.json())
-            .then(data => console.log('Success:', data))
-            .catch(error => console.error('Error:', error));
-    }
+    const handleStart = () => { startServer(1024, 2048) }
 
-    const handleStop = () => {
-        fetch(
-            config.API_URL + "/server/stop",
-            {
-                method: "POST",
-                headers: {
-                    'Content-Type': 'application/json'
-                }
-            })
-            .then(response => response.json())
-            .then(data => console.log('Success:', data))
-            .catch(error => console.error('Error:', error));
-    }
+    const handleStop = () => { stopServer() }
+    
+    
 
     const disableStop = computed(() => serverStatus.value !== "online")
     const disableStart = computed(() => serverStatus.value !== "offline")
