@@ -8,11 +8,11 @@
     const toast = useToast();
 
     const { serverStatus, statusChange, memoryUsage, cpuUsage, playerList, gameTime, storageDistribution } = useWebSocket();
-    const { startServer, stopServer } = useServerControls(toast.add);
+    const { startServer, stopServer, restartServer } = useServerControls(toast.add);
 
 
     const handleStart = () => { startServer(1024, 2048) }
-
+    const handleRestart = () => { restartServer(1024, 2048) }
     const handleStop = () => { stopServer() }
     
     
@@ -42,7 +42,7 @@
         <template #default>
             <div class="flex justify-center items-center gap-x-3">
                 <UButton :disabled="disableStart" @click="handleStart">Start</UButton>
-                <UButton :disabled="true">Restart</UButton>
+                <UButton :disabled="disableStop" @click="handleRestart">Restart</UButton>
                 <UButton :disabled="disableStop" @click="handleStop">Stop</UButton>
             </div>
 

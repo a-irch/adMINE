@@ -18,16 +18,18 @@ export class MinecraftServer extends EventEmitter {
     }
 
     private bindProcessEvents() {
-        this.processManager.on("starting", () => this.setStatus("starting"));
+        this.processManager.on("starting", () => { if (this.status !== "restarting") this.setStatus("starting"); });
         this.processManager.on("online", async () => {
-            this.setStatus("online");
-            try {
-                await this.rconManager.connectionWithRetry();
-            } catch (e: any) {
-                logger.error("Failed to connect RCON:", e);
-            }
+            setTimeout(async () => {
+                this.setStatus("online");
+                try {
+                    await this.rconManager.connectionWithRetry();
+                } catch (e: any) {
+                    logger.error("Failed to connect RCON:", e);
+                }
+            }, 3000);
         });
-        this.processManager.on("offline", () => this.setStatus("offline"));
+        this.processManager.on("offline", () => { if (this.status !== "restarting") this.setStatus("offline"); });
     }
 
     private setStatus(status: ServerStatus) {
@@ -51,6 +53,17 @@ export class MinecraftServer extends EventEmitter {
         if (this.status !== "online") throw new Error("Server not online");
         this.setStatus("stopping")
         await this.rconManager.stopServer()
+    }
+
+    async restart(init_memory: number, max_memory: number) {
+        if (this.status !== "online") throw new Error("Server not online");
+        this.setStatus("restarting")
+        await this.rconManager.stopServer();
+
+        this.processManager.once("offline", () => {
+            const args = `-Xmx${max_memory}m -Xms${init_memory}m`;
+            this.processManager.start(args);
+        });
     }
 
     async sendCommand(cmd: string) {

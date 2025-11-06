@@ -1,4 +1,4 @@
-export type ServerStatus = "offline" | "starting" | "online" | "stopping";
+export type ServerStatus = "offline" | "starting" | "online" | "stopping" | "restarting";
 
 export interface ServerStatusChange {
     status : ServerStatus;

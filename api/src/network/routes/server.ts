@@ -14,6 +14,12 @@ export const createServerRouter = (mcServer: MinecraftServer): Router => {
         res.status(202).json({ message: "Minecraft server starting..." });
     });
 
+    router.post("/restart", async (req: Request, res : Response) => {
+        const { init_memory, max_memory } = req.body;
+        await mcServer.restart(init_memory, max_memory);
+        res.status(202).json({ message: "Minecraft server restarting..." });
+    });
+
     router.post("/stop", async (req: Request, res : Response) => {
         await mcServer.stop();
         res.status(202).json({ message: "Minecraft server stopping..." });

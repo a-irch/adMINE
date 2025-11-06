@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import { useServerControls } from '@/composables/useServerControls';
 import { useWebSocket } from '@/composables/useWebSocket';
 
 
     const toast = useToast();
     const { serverStatus } = useWebSocket();
+    const { restartServer } = useServerControls(toast.add);
 
     const showSuccessToast = () : void => {
         if (serverStatus.value !== "online") {
@@ -24,6 +26,7 @@ import { useWebSocket } from '@/composables/useWebSocket';
                     label: 'Restart server',
                     color: 'neutral',
                     onClick: () => {
+                        restartServer(1024, 2048);
                     }
                 }]
             })

@@ -4,6 +4,7 @@ const API_URL = config.API_URL;
 
 export const useServerControls = (add: (toast: Partial<Toast>) => Toast) : {
     startServer : (init_memory : number, max_memory : number) => Promise<void>;
+    restartServer : (init_memory : number, max_memory : number) => Promise<void>;
     stopServer : () => Promise<void>;
     setWeather : (newWeather: string) => Promise<void>;
     setTime : (newTime: string) => Promise<void>
@@ -37,6 +38,42 @@ export const useServerControls = (add: (toast: Partial<Toast>) => Toast) : {
             }
             add({
                     title: 'Minecraft Server starting...',
+                    icon: 'i-lucide-circle-check',
+                    color: "info"
+            ,   })
+        } catch (error : any) {
+            throw new Error("Error while fetching server properties : " + error);
+        }
+    }
+    
+    const restartServer = async (init_memory : number = 1024, max_memory : number = 2048) => {
+        try { 
+            const response = await fetch(
+                config.API_URL + "/server/restart",
+                {
+                    method: "POST",
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(
+                        {
+                            "init_memory": init_memory,
+                            "max_memory": max_memory
+                        }
+                    )
+                })
+
+            if (!response.ok) { 
+                add({
+                    title: 'Error while restarting server',
+                    description: 'An error happend while minecraft server while restarting...',
+                    icon: 'i-lucide-circle-x',
+                    color: "error"
+            ,   })
+                throw new Error("Error while fetching server properties !")
+            }
+            add({
+                    title: 'Minecraft Server restarting...',
                     icon: 'i-lucide-circle-check',
                     color: "info"
             ,   })
@@ -111,6 +148,7 @@ export const useServerControls = (add: (toast: Partial<Toast>) => Toast) : {
     return {
         startServer,
         stopServer,
+        restartServer,
         setWeather,
         setTime
     }
