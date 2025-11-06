@@ -1,55 +1,69 @@
 import express from "express";
 import http from "http";
 import cors from "cors";
-import config from "./config/config";
-import logger from "./config/logger";
 import { Server } from "socket.io";
-import { WebSocketManager } from "./services/web_socket";
+import logger from "./config/logger";
+import config from "./config/config";
 
-import { createGameRouter } from "./router/game";
+import { WebSocketManager } from "./network/web_socket_manager";
 
-import { RconManager } from "./services/rcon_manager";
-import { ServerProcessManager } from "./services/server_process_manager";
-import { GameService } from "./services/game_service";
-import { MinecraftServer } from "./services/minecraft_server";
-import { createServerRouter } from "./router/server";
-import { PlayerService } from "./services/player_service";
-import { createPlayerRouter } from "./router/player";
-import { ConfigService } from "./services/config_service";
-import { createConfigRouter } from "./router/config";
+import { MinecraftServer } from "./core/minecraft_server";
 
-logger.info("Starting service ...")
+import { RconManager } from "./core/manager/rcon";
+import { ServerProcessManager } from "./core/manager/server_process";
+
+import { GameService } from "./core/services/game";
+import { PlayerService } from "./core/services/player";
+import { ConfigService } from "./core/services/config";
+import { ConsoleService } from "./core/services/console";
+import { ServerMonitor } from "./core/services/monitor";
+
+import { errorHandler } from "./network/middleware/errorHandler";
+import { logHandler } from "./network/middleware/logHandler";
+
+import { createServerRouter } from "./network/routes/server";
+import { createGameRouter } from "./network/routes/game";
+import { createPlayerRouter } from "./network/routes/player";
+import { createConfigRouter } from "./network/routes/config";
+
+logger.info("Starting adMINE backend service...");
 
 const rconManager = new RconManager();
-const serverProcessManager = new ServerProcessManager();
+const processManager = new ServerProcessManager();
+const mcServer = new MinecraftServer(processManager, rconManager)
+const consoleService = new ConsoleService();
+
+processManager.on("console-output", (line: string) => {
+    consoleService.handleOutput(line);
+});
+
 const gameService = new GameService(rconManager);
-const mcServer = new MinecraftServer(
-    serverProcessManager,
-    rconManager,
-    gameService,
-    config.minecraft.serverPath,
-    config.minecraft.jarFile
-);
 const playerService = new PlayerService(config.minecraft.serverPath, rconManager);
-const configService = new ConfigService(config.minecraft.serverPath); 
+const configService = new ConfigService(config.minecraft.serverPath);
+
+const serverMonitor = new ServerMonitor(processManager)
 
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server, {
-    cors : {
-        origin : "*",
-    }
-})
 
 app.use(cors());
 app.use(express.json());
+
+app.use(logHandler)
+app.use(errorHandler)
 
 app.use("/server", createServerRouter(mcServer));
 app.use("/game", createGameRouter(gameService));
 app.use("/players", createPlayerRouter(playerService));
 app.use("/config", createConfigRouter(configService))
 
-new WebSocketManager(io, mcServer, serverProcessManager);
+const io = new Server(server, {
+    cors : {
+        origin : "*",
+    }
+})
+
+new WebSocketManager(io, mcServer, serverMonitor, consoleService, gameService);
 
 server.listen(config.port, () => {
     logger.info(`Service started. API and WebSocket listening on port ${config.port}`);

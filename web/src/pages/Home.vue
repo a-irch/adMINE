@@ -21,10 +21,8 @@
     const disableStart = computed(() => serverStatus.value !== "offline")
 
     const upTime = computed(() => {
-        if (serverStatus.value === "online" || serverStatus.value === "stopping") 
-            return `running since ${new Date(statusChange.value).toLocaleString()}`
-        else if (serverStatus.value === "offline" || serverStatus.value == "starting") 
-            return `stopped since ${new Date(statusChange.value).toLocaleString()}`
+        console.log(serverStatus.value, statusChange.value)
+        return `${serverStatus.value} since ${new Date(statusChange.value).toLocaleString()}`
     })
 
     const formattedTime = computed(() => formatMinecraftTime(gameTime.value))

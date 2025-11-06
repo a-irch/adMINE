@@ -1,0 +1,39 @@
+import { ChildProcess, spawn } from "child_process";
+import EventEmitter from "events";
+import config from "../../config/config";
+
+export class ServerProcessManager extends EventEmitter {
+    private process: ChildProcess | null = null;
+
+    public start(memoryArgs: string): void {
+        if (this.process) throw new Error("Server process already running");
+
+        this.emit("starting");
+        const args = [...memoryArgs.split(" "), "-jar", config.minecraft.jarFile, "nogui"];
+        this.process = spawn(config.javaPath, args, { cwd: config.minecraft.serverPath });
+        this.process.stdout?.on("data", (data: Buffer) => {
+            const log = data.toString();
+            this.emit("console-output", log);
+            if (log.includes("Done")) this.emit("online");
+        });
+
+        this.process.on("close", () => {
+            this.process = null;
+            setTimeout(() => this.emit("offline"), 4000);
+        });
+
+        this.process.on("error", (err) => this.emit("error", err));
+    }
+
+    public kill(): void {
+        this.process?.kill("SIGKILL");
+    }
+
+    public isRunning(): boolean {
+        return this.process != null;
+    }
+
+    public getPID(): number | undefined {
+        return this.process?.pid;
+    }
+}

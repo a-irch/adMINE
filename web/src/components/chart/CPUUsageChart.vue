@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import type { Usage } from '@admine/shared/types/server';
+import type { CPUHistory } from '@admine/shared/types/server';
 import { VisArea, VisAxis, VisLine, VisPlotline, VisXYContainer } from '@unovis/vue';
 
-    const { history } = defineProps<{ history: Usage[]}>();
+    const { history } = defineProps<{ history: CPUHistory[]}>();
 
-    const xAccessor = (d: Usage): Date => new Date(d.date);
-    const yAccessor = (d: Usage): number => d.usage;
+    const xAccessor = (d: CPUHistory): Date => new Date(d.date);
+    const yAccessor = (d: CPUHistory): number => d.cpuUsage;
 </script>
 
 <template>
@@ -14,7 +14,7 @@ import { VisArea, VisAxis, VisLine, VisPlotline, VisXYContainer } from '@unovis/
 
         <VisXYContainer 
             :data="history"
-            :y-domain="[0,200]"    
+            :y-domain="[0,110]"    
         >
 
             <VisPlotline :value="100"/>
