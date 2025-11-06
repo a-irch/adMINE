@@ -1,51 +1,29 @@
 <script setup lang="ts">
-    import { computed, onMounted } from "vue";
+    import { computed } from "vue";
     import { useWebSocket } from '@/composables/useWebSocket'
     import StatusBadge from "../components/minecraft_server/StatusBadge.vue";
-    import { config } from "../../project_config";
     import { formatMinecraftTime } from "@admine/shared/utils/format";
+    import { useServerControls } from "@/composables/useServerControls";
 
-    const { serverStatus, memoryUsage, cpuUsage, playerList, gameTime, storageDistribution } = useWebSocket();
+    const toast = useToast();
 
-    onMounted(async () => {
-    })
+    const { serverStatus, statusChange, memoryUsage, cpuUsage, playerList, gameTime, storageDistribution } = useWebSocket();
+    const { startServer, stopServer, restartServer } = useServerControls(toast.add);
 
-    const handleStart = () => {
-        fetch(
-            config.API_URL + "/server/start",
-            {
-                method: "POST",
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(
-                    {
-                        "init_memory": 1024,
-                        "max_memory": 2048
-                    }
-                )
-            })
-            .then(response => response.json())
-            .then(data => console.log('Success:', data))
-            .catch(error => console.error('Error:', error));
-    }
 
-    const handleStop = () => {
-        fetch(
-            config.API_URL + "/server/stop",
-            {
-                method: "POST",
-                headers: {
-                    'Content-Type': 'application/json'
-                }
-            })
-            .then(response => response.json())
-            .then(data => console.log('Success:', data))
-            .catch(error => console.error('Error:', error));
-    }
+    const handleStart = () => { startServer(1024, 2048) }
+    const handleRestart = () => { restartServer(1024, 2048) }
+    const handleStop = () => { stopServer() }
+    
+    
 
     const disableStop = computed(() => serverStatus.value !== "online")
     const disableStart = computed(() => serverStatus.value !== "offline")
+
+    const upTime = computed(() => {
+        console.log(serverStatus.value, statusChange.value)
+        return `${serverStatus.value} since ${new Date(statusChange.value).toLocaleString()}`
+    })
 
     const formattedTime = computed(() => formatMinecraftTime(gameTime.value))
 </script>
@@ -54,14 +32,17 @@
     <UCard>
         <template #header>
             <div class="flex justify-between">
-                <h1 class="text-4xl">My Server</h1>
+                <div>
+                    <h1 class="text-3xl font-bold">My Server</h1>
+                    <p class="text-sm">{{ upTime }}</p>
+                </div>
                 <StatusBadge size="lg" :status="serverStatus"/>
             </div>
         </template>
         <template #default>
             <div class="flex justify-center items-center gap-x-3">
                 <UButton :disabled="disableStart" @click="handleStart">Start</UButton>
-                <UButton :disabled="true">Restart</UButton>
+                <UButton :disabled="disableStop" @click="handleRestart">Restart</UButton>
                 <UButton :disabled="disableStop" @click="handleStop">Stop</UButton>
             </div>
 

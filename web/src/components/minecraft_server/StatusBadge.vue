@@ -17,6 +17,8 @@
     const badgeProps = computed<BadgeProps>(() => {
         if (props.status === 'offline') {
             return {icon : "i-lucide-circle-check", color : 'error', label : 'Offline' }
+        } else if (props.status === 'restarting') {
+            return {icon : "i-lucide-refresh-cw", color : 'warning', label : 'Restarting' }
         } else if (props.status === 'starting') {
             return {icon : "i-lucide-circle-check", color : 'info', label: 'Starting' }
         } else if (props.status === 'online') {

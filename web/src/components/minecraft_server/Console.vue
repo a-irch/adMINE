@@ -1,5 +1,5 @@
 <script setup lang="ts">
-    import { nextTick, onMounted, ref } from 'vue';
+    import { computed, nextTick, onMounted, ref, watch } from 'vue';
     import { useWebSocket } from '../../composables/useWebSocket';
 
     const { serverStatus, connected, consoleLogs, sendCommand } = useWebSocket();
@@ -13,6 +13,8 @@
         commandInput.value = '';
     }
 
+    const disableInput = computed(() => serverStatus.value !== 'online');
+
     const scrollToBottom = () => {
         nextTick(() => {
             if(logContainer.value) {
@@ -24,6 +26,13 @@
     onMounted(() => {
         scrollToBottom();
     })
+
+    watch(
+        () => consoleLogs.value.length,
+        () => {
+            scrollToBottom();
+        }
+    );
 </script>
 
 <template>
@@ -62,11 +71,13 @@
                 autocomplete="off"
                 class="flex-grow"
                 icon="i-heroicons-chevron-right-20-solid"
+                :disabled="disableInput"
                 />
                 <UButton
                 type="submit"
                 label="Envoyer"
                 class="ml-4 font-semibold"
+                :disabled="disableInput"
                 />
             </form>
         </template>

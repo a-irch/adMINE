@@ -1,0 +1,13 @@
+export const RCON = {
+    RECONNECT_ATTEMPT : 5,
+    RECONNECT_DELAY : 3000
+};
+
+export const CONSOLE = {
+    MAX_DURATION_MS : 30 * 60 * 1000 // 30 minutes
+}
+export const MONITORING = {
+    MAX_DURATION_MS : 30 * 60 * 1000 // 30 minutes
+}
+
+export const POLLING_TIME = 5000;

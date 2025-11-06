@@ -44,6 +44,13 @@ import { computed } from 'vue';
                     size="xs" 
                     variant="ghost" 
                 >
+                    Kick
+                </UButton>
+
+                <UButton 
+                    size="xs" 
+                    variant="ghost" 
+                >
                     OP
                 </UButton>
                 

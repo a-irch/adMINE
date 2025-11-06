@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import type { Usage } from '@admine/shared/types/server';
+import type { MemoryHistory } from '@admine/shared/types/server';
 import { formatBytes } from '@admine/shared/utils/format';
 import { VisArea, VisAxis, VisLine, VisPlotline, VisXYContainer } from '@unovis/vue';
 
-    const { history, maxRam } = defineProps<{ history: Usage[], maxRam: number}>();
+    const { history, maxRam } = defineProps<{ history: MemoryHistory[], maxRam: number}>();
 
-    const xAccessor = (d: Usage): Date => new Date(d.date);
-    const yAccessor = (d: Usage): number => d.usage;
+    const xAccessor = (d: MemoryHistory): Date => new Date(d.date);
+    const yAccessor = (d: MemoryHistory): number => d.memoryUsage;
 </script>
 
 <template>
