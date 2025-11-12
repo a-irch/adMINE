@@ -34,7 +34,7 @@
             <div class="flex justify-between">
                 <div>
                     <h1 class="text-3xl font-bold">My Server</h1>
-                    <p class="text-sm">{{ upTime }}</p>
+                    <p class="text-sm text-zinc-400">{{ upTime }}</p>
                 </div>
                 <StatusBadge size="lg" :status="serverStatus"/>
             </div>
@@ -48,7 +48,7 @@
 
             
             <div class="m-4">
-                <div class="flex flex-col md:flex-row gap-4 w-full">
+                <div class="flex flex-col md:flex-row gap-4 w-full mb-3">
                     <div class="w-full md:w-1/2">
                         <MemoryUsageChart :history="memoryUsage" :max-ram="2048000000*1.4"/>
                     </div>

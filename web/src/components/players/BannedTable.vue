@@ -5,8 +5,9 @@ import type { BannedPlayer } from '@admine/shared/types/players';
 import type { TableColumn } from '@nuxt/ui';
 import { onMounted, ref, useTemplateRef } from 'vue';
 
+    const {add} = defineProps<{add: (toast: Partial<Toast>) => Toast,}>();
     const bannedList = ref<BannedPlayer[]>([])
-    const { fetchBanned, unban } = usePlayers();
+    const { fetchBanned, unban } = usePlayers(add);
     const table = useTemplateRef('table')
 
     const columns: TableColumn<BannedPlayer>[] = [
@@ -66,9 +67,12 @@ import { onMounted, ref, useTemplateRef } from 'vue';
     >
         <template #name-cell="{ row }">
             <div class="flex gap-3 items-center">
-                <img :src="`https://mineskin.eu/helm/${row.original.name}`" class="w-[48px]"/>
+                <img :src="`https://mineskin.eu/helm/${row.original.name}`" class="w-[32px]"/>
                 <p>{{ row.original.name }}</p>
             </div>
+        </template>
+        <template #reason-cell="{ row }">
+            <p class="w-[128px]">{{ row.original.reason || 'No reason specified' }}</p>
         </template>
         <template #created-cell="{ row }">
             <p>{{ new Date(row.original.created).toLocaleString() }}</p>

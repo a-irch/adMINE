@@ -54,12 +54,12 @@ import { useWebSocket } from '@/composables/useWebSocket';
                 </template>
                 <template #banned>
                     <h2 class="text-2xl font-bold mt-4">Banned Players</h2>
-                    <BannedTable />
+                    <BannedTable :add="toast.add" />
 
                     <USeparator class="p-6"/>
 
                     <h2 class="text-2xl font-bold">Banned IP</h2>
-                    <BannedIpTable />
+                    <BannedIpTable :add="toast.add" />
                 </template>
             </UTabs>
         </template>

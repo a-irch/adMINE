@@ -9,17 +9,17 @@ export const playerAPI = {
     kick : (player : string, reason? : string) => 
         httpClient('/players/kick', {
             method : "POST", 
-            body : JSON.stringify({player, "reason": reason || undefined})
+            body : JSON.stringify({player, ...(reason && { reason })})
         }),
     ban : (player : string, reason? : string) => 
         httpClient('/players/ban', {
             method : "POST", 
-            body : JSON.stringify({player, reason})
+            body : JSON.stringify({player, ...(reason && { reason })})
         }),
     banIp : (ip : string, reason? : string) => 
         httpClient('/players/ban-ip', {
             method : "POST", 
-            body : JSON.stringify({ip, reason : reason || ""})
+            body : JSON.stringify({ip, ...(reason && { reason })})
         }),
 
     deop : (player : string) => 

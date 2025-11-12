@@ -5,8 +5,9 @@ import type { BannedIp } from '@admine/shared/types/players';
 import type { TableColumn } from '@nuxt/ui';
 import { onMounted, ref, useTemplateRef } from 'vue';
 
+    const {add} = defineProps<{add: (toast: Partial<Toast>) => Toast,}>();
     const bannedIpList = ref<BannedIp[]>([])
-    const { fetchBannedIp, unbanIp } = usePlayers();
+    const { fetchBannedIp, unbanIp } = usePlayers(add);
     const table = useTemplateRef('table')
 
     const columns: TableColumn<BannedIp>[] = [
@@ -66,6 +67,9 @@ import { onMounted, ref, useTemplateRef } from 'vue';
     >
         <template #name-cell="{ row }">
             <p class="text-lg font-bold">{{ row.original.ip }}</p>
+        </template>
+        <template #reason-cell="{ row }">
+            <p class="w-[128px]">{{ row.original.reason || 'No reason specified' }}</p>
         </template>
         <template #created-cell="{ row }">
             <p>{{ new Date(row.original.created).toLocaleString() }}</p>

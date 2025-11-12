@@ -1,5 +1,4 @@
 import { playerAPI } from "@/services/api/playerAPI";
-import { config } from "../../project_config"
 import { type BannedIp, type BannedPlayer, type OpPlayer } from "@admine/shared/types/players";
 
 export const usePlayers = (add: (toast: Partial<Toast>) => Toast) : {
@@ -120,35 +119,37 @@ export const usePlayers = (add: (toast: Partial<Toast>) => Toast) : {
     
     const unban = async (player: string) : Promise<void> => {
         try {
-
-            const response = await fetch(config.API_URL + "/players/ban", {
-                method: 'DELETE',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({player})
-            });
-
-            console.log(response)
-        } catch (error) {
-            console.log("Error while unban player")
+            await playerAPI.unban(player)
+            add({
+                title: `${player} has been unbanned`,
+                icon: 'i-lucide-circle-check',
+                color: "info"
+            })
+        } catch (error : any) {
+            add({
+                title: 'Error while unbanning player',
+                icon: 'i-lucide-circle-x',
+                color: "error"
+            })
+            throw new Error("Error while fetching server properties : " + error);
         }
     }
     
     const unbanIp = async (ip: string) : Promise<void> => {
         try {
-
-            const response = await fetch(config.API_URL + "/players/ban-ip", {
-                method: 'DELETE',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({ip})
-            });
-
-            console.log(response)
-        } catch (error) {
-            console.log("Error while unban player")
+            await playerAPI.unbanIp(ip)
+            add({
+                title: `${ip} has been unbanned (ip)`,
+                icon: 'i-lucide-circle-check',
+                color: "info"
+            })
+        } catch (error : any) {
+            add({
+                title: 'Error while unbanning player ip',
+                icon: 'i-lucide-circle-x',
+                color: "error"
+            })
+            throw new Error("Error while fetching server properties : " + error);
         }
     }
 
