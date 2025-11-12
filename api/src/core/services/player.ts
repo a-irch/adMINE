@@ -19,14 +19,19 @@ export class PlayerService extends BaseService {
         if (response === "Invalid IP address") {
             this.logError(`'${target}' is not a valid IP address`);
         }
+        throw new Error(`Command failed: ${response}`);
     }
 
     /* KICK */
 
     public async kickPlayer(player: string, reason?: string): Promise<void> {
-        const res = await this.rcon.sendCommand(`kick ${player} ${reason || ""}`);
-        if (!res.startsWith("Kicked")) this.handleCommonErrors(res, player);
-        this.logInfo(`Player ${player} kicked`);
+        try {
+            const res = await this.rcon.sendCommand(`kick ${player} ${reason || ""}`);
+            if (!res.startsWith("Kicked")) this.handleCommonErrors(res, player);
+            this.logInfo(`Player ${player} kicked`);
+        } catch (error) {
+            this.logError(`Failed to kick player ${player}`, error);
+        }
     }
 
     /* OPERATORS */

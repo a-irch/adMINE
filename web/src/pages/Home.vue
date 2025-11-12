@@ -69,10 +69,10 @@
                     <PlayerWidget v-bind="playerList"/>
                 </div>
                 <div class="w-full md:w-1/3">
-                    <TimeWidget :total-ticks="252050"/>
+                    <TimeWidget :add="toast.add" :total-ticks="252050"/>
                 </div>
                 <div class="w-full md:w-1/3">
-                    <WeatherWidget />
+                    <WeatherWidget :add="toast.add"/>
                 </div>
             </div>
             

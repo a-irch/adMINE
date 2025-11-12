@@ -16,8 +16,8 @@ export const createGameRouter = (gameService: GameService): Router => {
 
     router.post("/time", async (req, res) => {
         const { time } = req.body;
-        await gameService.setTime(time);
-        res.status(200).json({ done: true });
+        const message = await gameService.setTime(time);
+        res.status(200).json({ message });
     });
 
     router.post("/weather", async (req, res) => {

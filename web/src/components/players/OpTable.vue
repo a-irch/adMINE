@@ -4,9 +4,9 @@ import type { OpPlayer } from '@admine/shared/types/players';
 import type { TableColumn } from '@nuxt/ui';
 import { onMounted, ref } from 'vue';
 
-    const { connected } = defineProps<{connected: string[]}>();
+    const { add, connected } = defineProps<{add: (toast: Partial<Toast>) => Toast,connected: string[]}>();
     const operatorList = ref<OpPlayer[]>([])
-    const { fetchOps, deop } = usePlayers();
+    const { fetchOps, deop } = usePlayers(add);
 
     const columns : TableColumn<OpPlayer>[] = [
         {

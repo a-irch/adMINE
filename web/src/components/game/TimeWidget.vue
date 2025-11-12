@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { useServerControls } from '@/composables/useServerControls';
+import { useGameControls } from '@/composables/useGameControls';
 
-    const { setTime } = useServerControls();
+const { add } = defineProps<{ add : (toast: Partial<Toast>) => Toast }>();
+
+    const { setTime } = useGameControls(add);
 </script>
 
 <template>

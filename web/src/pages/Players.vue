@@ -27,6 +27,8 @@ import { useWebSocket } from '@/composables/useWebSocket';
 
     const { playerList } = useWebSocket();
 
+    const toast = useToast();
+
 </script>
 
 <template>
@@ -45,10 +47,10 @@ import { useWebSocket } from '@/composables/useWebSocket';
         <template #default>
             <UTabs :items="items">
                 <template #online>
-                    <OnlineTable :player-list="playerList"/>
+                    <OnlineTable :add="toast.add" :player-list="playerList"/>
                 </template>
                 <template #operator>
-                    <OpTable :connected="playerList.list"/>
+                    <OpTable :add="toast.add" :connected="playerList.list"/>
                 </template>
                 <template #banned>
                     <h2 class="text-2xl font-bold mt-4">Banned Players</h2>

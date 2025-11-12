@@ -39,10 +39,14 @@ export class GameService extends BaseService {
         }
     }
 
-    public async setTime(time: number): Promise<void> {
+    public async setTime(time: number): Promise<string> {
         try {
-            await this.rcon.sendCommand(`time set ${time}`);
-            this.logInfo(`Game time set to ${time}`);
+            const res = await this.rcon.sendCommand(`time set ${time}`);
+            if (!res.startsWith("Set the time to")) throw new Error("Failed to set game time");
+
+            const response = `Game time set to ${time}`
+            this.logInfo(response);
+            return response;
         } catch (err) {
             this.logError("Failed to set game time", err);
         }

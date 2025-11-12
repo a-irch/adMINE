@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { usePlayers } from '@/composables/usePlayers';
 import type { PlayerList } from '@admine/shared/types/game';
 import type { TableColumn } from '@nuxt/ui';
 import { computed } from 'vue';
@@ -7,7 +8,9 @@ import { computed } from 'vue';
         name: string;
     };
 
-    const { playerList } = defineProps<{ playerList : PlayerList}>();
+    const { add, playerList } = defineProps<{add: (toast: Partial<Toast>) => Toast,playerList: PlayerList}>();
+
+    const { op, kick, ban, banip } = usePlayers(add);
 
     const tableData = computed(() => {
         return playerList.list.map(playerName => ({ name: playerName }));
@@ -38,11 +41,12 @@ import { computed } from 'vue';
             </div>
         </template>
 
-        <template #actions-cell="">
+        <template #actions-cell="{ row }">
             <div>
                 <UButton 
                     size="xs" 
                     variant="ghost" 
+                    @click="kick(row.original.name.trim())"
                 >
                     Kick
                 </UButton>
@@ -50,6 +54,7 @@ import { computed } from 'vue';
                 <UButton 
                     size="xs" 
                     variant="ghost" 
+                    @click="op(row.original.name.trim())"
                 >
                     OP
                 </UButton>
@@ -57,6 +62,7 @@ import { computed } from 'vue';
                 <UButton 
                     size="xs" 
                     variant="ghost"
+                    @click="ban(row.original.name.trim())"
                 >
                     Ban
                 </UButton>
@@ -64,6 +70,7 @@ import { computed } from 'vue';
                 <UButton 
                     size="xs" 
                     variant="ghost" 
+                    @click="banip(row.original.name.trim())"
                 >
                     Ban-IP
                 </UButton>

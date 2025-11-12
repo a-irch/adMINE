@@ -1,7 +1,5 @@
 import type { ServerProperties } from "@admine/shared/types/config"
-import { config } from "../../project_config"
-
-const API_URL = config.API_URL
+import { configAPI } from "@/services/api/configAPI"
 
 export const useConfig = () : {
     fetchServerProperties : () => Promise<ServerProperties>
@@ -10,33 +8,18 @@ export const useConfig = () : {
 
     const fetchServerProperties = async () : Promise<ServerProperties> => {
         try { 
-            const response = await fetch(API_URL + "/config/properties");
+            const response = await configAPI.getProperties();
 
-            if (!response.ok) { 
-                throw new Error("Error while fetching server properties !")
-            }
-
-            return response.json();
+            return response;
         } catch (error : any) {
             throw new Error("Error while fetching server properties : " + error);
         }
     }
 
-    const updateServerProperties = async (newConfig : ServerProperties) : Promise<String> => {
+    const updateServerProperties = async (config : ServerProperties) : Promise<String> => {
         try { 
-            const response = await fetch(API_URL + "/config/properties", {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(newConfig)
-            });
-
-            if (!response.ok) { 
-                throw new Error("Error while fetching server properties !")
-            }
-
-            return response.json();
+            const response = await configAPI.setProperties(config)
+            return response;
         } catch (error : any) {
             throw new Error("Error while fetching server properties : " + error);
         }
