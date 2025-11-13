@@ -36,7 +36,7 @@ export class WebSocketManager {
                 socket.emit("game:players", { online: 0, max: 0, list: [] });
             }
             
-            socket.on("server:command", async (cmd: string) => {
+            socket.on("server:send_command", async (cmd: string) => {
                 await this.mcServer.sendCommand(cmd);
             });
 

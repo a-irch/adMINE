@@ -57,7 +57,7 @@
                 <pre
                     v-for="(log, index) in consoleLogs"
                     :key="index"
-                    class="whitespace-pre-wrap break-all mb-1"
+                    class="whitespace-pre-wrap break-all mb-1.5"
                 >{{ log }}</pre>
             </div>
         </template>
