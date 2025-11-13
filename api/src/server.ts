@@ -27,6 +27,7 @@ import { createGameRouter } from "./network/routes/game";
 import { createPlayerRouter } from "./network/routes/player";
 import { createConfigRouter } from "./network/routes/config";
 import { createAuthRouter } from "./network/routes/auth";
+import { socketAuth } from "./network/socket/auth";
 
 logger.info("Starting adMINE backend service...");
 
@@ -68,6 +69,8 @@ const io = new Server(server, {
         origin : "*",
     }
 })
+
+io.use(socketAuth);
 
 new WebSocketManager(io, mcServer, serverMonitor, consoleService, gameService);
 
