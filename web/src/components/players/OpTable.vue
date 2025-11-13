@@ -4,9 +4,9 @@ import type { OpPlayer } from '@admine/shared/types/players';
 import type { TableColumn } from '@nuxt/ui';
 import { onMounted, ref } from 'vue';
 
-    const { connected } = defineProps<{connected: string[]}>();
+    const { add, connected } = defineProps<{add: (toast: Partial<Toast>) => Toast,connected: string[]}>();
     const operatorList = ref<OpPlayer[]>([])
-    const { fetchOps, deop } = usePlayers();
+    const { fetchOps, deop } = usePlayers(add);
 
     const columns : TableColumn<OpPlayer>[] = [
         {
@@ -22,9 +22,13 @@ import { onMounted, ref } from 'vue';
         }
     ]
     
+    const isConnected = (playerName: string): boolean => {
+        return connected.includes(playerName);
+    }
+
     const handleDeop = async (player : string) => {
         await deop(player)
-        await loadOps
+        await loadOps()
     }
 
     const loadOps = async () => {
@@ -40,7 +44,11 @@ import { onMounted, ref } from 'vue';
     <UTable :data="operatorList" :columns="columns" class="flex-1">
         <template #name-cell="{ row }">
             <div class="flex gap-3 items-center">
-                <img :src="`https://mineskin.eu/helm/${row.original.name}`" class="w-[48px]"/>
+                <img 
+                    :src="`https://mineskin.eu/helm/${row.original.name}`" 
+                    class="w-[48px]"
+                    :class="{ 'grayscale opacity-50': !isConnected(row.original.name) }" 
+                />
                 <p>{{ row.original.name }}</p>
             </div>
         </template>

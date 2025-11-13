@@ -18,13 +18,16 @@ import { ConfigService } from "./core/services/config";
 import { ConsoleService } from "./core/services/console";
 import { ServerMonitor } from "./core/services/monitor";
 
-import { errorHandler } from "./network/middleware/errorHandler";
-import { logHandler } from "./network/middleware/logHandler";
+import { errorHandler } from "./network/middleware/error";
+import { logHandler } from "./network/middleware/log";
+import { verifyAuth } from "./network/middleware/auth";
 
 import { createServerRouter } from "./network/routes/server";
 import { createGameRouter } from "./network/routes/game";
 import { createPlayerRouter } from "./network/routes/player";
 import { createConfigRouter } from "./network/routes/config";
+import { createAuthRouter } from "./network/routes/auth";
+import { socketAuth } from "./network/socket/auth";
 
 logger.info("Starting adMINE backend service...");
 
@@ -52,16 +55,22 @@ app.use(express.json());
 app.use(logHandler)
 app.use(errorHandler)
 
+app.use("/auth", createAuthRouter());
+
+app.use(verifyAuth)
+
 app.use("/server", createServerRouter(mcServer));
 app.use("/game", createGameRouter(gameService));
 app.use("/players", createPlayerRouter(playerService));
-app.use("/config", createConfigRouter(configService))
+app.use("/config", createConfigRouter(configService));
 
 const io = new Server(server, {
     cors : {
         origin : "*",
     }
 })
+
+io.use(socketAuth);
 
 new WebSocketManager(io, mcServer, serverMonitor, consoleService, gameService);
 

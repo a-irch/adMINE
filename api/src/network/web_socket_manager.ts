@@ -21,7 +21,9 @@ export class WebSocketManager {
 
     private setupListeners() {
         this.io.on("connection", async (socket) => {
-            logger.info(`Client connected: ${socket.id}`);
+            const user = (socket as any).user;
+            logger.info(`User ${user.username} connected via WebSocket`);
+
             socket.emit("server:status", this.mcServer.getStatus());
             socket.emit("console:history", this.consoleService.getRecentLogs());
             socket.emit("monitoring:history", this.monitor.getHistory())
@@ -39,7 +41,7 @@ export class WebSocketManager {
             });
 
             socket.on("disconnect", () => {
-                logger.info(`Client disconnected: ${socket.id}`);
+                logger.info(`User ${user.username} disconnected from WebSocket`);
             });
             
             this.monitor.start()

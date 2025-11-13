@@ -19,14 +19,23 @@ export class PlayerService extends BaseService {
         if (response === "Invalid IP address") {
             this.logError(`'${target}' is not a valid IP address`);
         }
+        if (response.includes("The player already is")) {
+            this.logError(response)
+        }
+        throw new Error(`Command failed: ${response}`);
     }
 
     /* KICK */
 
     public async kickPlayer(player: string, reason?: string): Promise<void> {
-        const res = await this.rcon.sendCommand(`kick ${player} ${reason || ""}`);
-        if (!res.startsWith("Kicked")) this.handleCommonErrors(res, player);
-        this.logInfo(`Player ${player} kicked`);
+        try {
+            const command = reason ? `kick ${player} ${reason}` : `kick ${player}`;
+            const res = await this.rcon.sendCommand(command);
+            if (!res.startsWith("Kicked")) this.handleCommonErrors(res, player);
+            this.logInfo(`Player ${player} kicked`);
+        } catch (error) {
+            this.logError(`Failed to kick player ${player}`, error);
+        }
     }
 
     /* OPERATORS */
@@ -80,7 +89,8 @@ export class PlayerService extends BaseService {
     }
 
     public async banPlayer(player: string, reason?: string): Promise<void> {
-        const res = await this.rcon.sendCommand(`ban ${player} ${reason || ""}`);
+        const command = reason ? `ban ${player} ${reason}` : `ban ${player}`;
+        const res = await this.rcon.sendCommand(command);
         if (!res.startsWith("Banned")) this.handleCommonErrors(res, player);
         this.logInfo(`Player ${player} banned`);
     }
@@ -92,7 +102,8 @@ export class PlayerService extends BaseService {
     }
 
     public async banIp(ip: string, reason?: string): Promise<void> {
-        const res = await this.rcon.sendCommand(`ban-ip ${ip} ${reason || ""}`);
+        const command = reason ? `ban-ip ${ip} ${reason}` : `ban-ip ${ip}`;
+        const res = await this.rcon.sendCommand(command);
         if (!res.startsWith("Banned IP")) this.handleCommonErrors(res, ip);
         this.logInfo(`IP ${ip} banned`);
     }

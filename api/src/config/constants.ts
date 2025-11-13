@@ -1,3 +1,7 @@
+export const AUTH = {
+    RANDOM_PASSWORD_LENGTH : 12
+};
+
 export const RCON = {
     RECONNECT_ATTEMPT : 5,
     RECONNECT_DELAY : 3000

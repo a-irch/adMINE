@@ -12,6 +12,22 @@ const router = createRouter({
   history: createWebHistory()
 })
 
+router.beforeEach((to, _, next) => {
+  const isAuthenticated = localStorage.getItem('token') !== null;
+
+  if (!isAuthenticated) {
+    if (to.path !== "/auth") {
+      return next("/auth");
+    } 
+  }
+
+  if (isAuthenticated && to.path === "/auth") {
+    return next("/");
+  }
+
+  next();
+})
+
 app.use(router)
 app.use(ui)
 
