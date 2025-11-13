@@ -5,8 +5,6 @@ import type { ServerStatus, ServerStatusChange, ResourcesUsage, StorageDistribut
 import { type PlayerList } from "@admine/shared/types/game";
 import { connectSocket, getSocket } from "@/services/socket/socketService";
 
-const API_URL = config.API_URL;
-
 export const useWebSocket = () : {
     serverStatus : Ref<ServerStatus>, 
     statusChange: Ref<string>,
@@ -79,7 +77,6 @@ export const useWebSocket = () : {
 
         socket.on('disconnect', () => {
             connected.value = false;
-            consoleLogs.value.push("[adMINE INFO] Disconnected from Minecraft server console.");
         })
     })
     onUnmounted(() => {
@@ -90,7 +87,7 @@ export const useWebSocket = () : {
 
     const sendCommand = (command: string) => {
         if (socket && command.trim()) {
-            consoleLogs.value.push(`[adMINE INFO] Executed : ${command}`)
+            /* consoleLogs.value.push(`[adMINE INFO] Executed : ${command}`) */
             socket.emit('server:send_command', command);
         }
     };

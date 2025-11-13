@@ -15,7 +15,7 @@ export class ConsoleService extends EventEmitter {
         for (const line of lines) {
             const entry: LogEntry = { timestamp: new Date(), line };
             this.append(entry);
-            this.emit("console:log", `[${entry.timestamp.toISOString()}] ${entry.line}`);
+            this.emit("console:log", `${entry.line}`);
             this.parseLine(line);
         }
     }
