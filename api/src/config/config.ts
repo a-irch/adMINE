@@ -3,8 +3,13 @@ import dotenv from "dotenv";
 dotenv.config();
 
 interface Config {
+    jwt_secret : string,
     port: number; 
     javaPath: string;
+    admine : {
+        homeFolder : string;
+        dbFile : string;
+    }
     minecraft : {
         serverPath: string;
         jarFile: string;
@@ -18,8 +23,13 @@ interface Config {
 
 
 const config : Config = {
+    jwt_secret : process.env.JWT_SECRET || "",
     port : Number(process.env.PORT) || 3000,
     javaPath : process.env.JAVA_PATH || "java",
+    admine : {
+        homeFolder : process.env.ADMINE_HOME_FOLDER || "/var/adMINE",
+        dbFile : process.env.ADMINE_DB_FILE || "datas.db",
+    },
     minecraft : {
         serverPath : process.env.SERVER_PATH || "/defaultMcServerPath",
         jarFile : process.env.JAR_FILE ||"server.jar",

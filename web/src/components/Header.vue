@@ -1,15 +1,41 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { useRouter } from 'vue-router';
 import { routes as routesLists } from '../routes';
+import { useAuth } from '@/composables/useAuth';
+import { computed } from 'vue';
+import type { DropdownMenuItem } from '@nuxt/ui';
 
-  const routes = routesLists
-    .filter(route => route.meta.showInMenu)
-    .map(route => ({
-      label : route.meta.label,
-      to : route.path,
-      icon : route.meta.icon
-    }));
-  
+    const { logout } = useAuth();
+
+    const router = useRouter();
+    const userMenuItems : DropdownMenuItem[] = [
+        {
+            label: 'Settings',
+            icon: 'i-lucide-cog',
+            to :'/settings'
+        },
+        {
+            label: 'Logout',
+            icon: 'i-lucide-log-out',
+            color: 'error',
+            onSelect: () => {
+                logout();
+                router.push('/auth');
+            },
+        },
+    ];
+
+    const routes = routesLists
+        .filter(route => route.meta.showInMenu)
+        .map(route => ({
+            label : route.meta.label,
+            to : route.path,
+            icon : route.meta.icon
+        }));
+    
+    const username = localStorage.getItem('username') || 'User'
+
+    const initial = computed(() => username.charAt(0).toUpperCase())
 </script>
 
 <template>
@@ -24,9 +50,18 @@ import { routes as routesLists } from '../routes';
 
         <template #right>
             <UColorModeButton />
-            <RouterLink to="/settings">
-                <UAvatar src="https://github.com/a-irch.png" />
-            </RouterLink>
+            <UDropdownMenu :items="userMenuItems" placement="bottom-end">
+                <UButton
+                    variant="ghost"
+                    size="md"
+                    class="!p-0 rounded-full"
+                >
+                    <UAvatar
+                    :text="initial"
+                    size="md"
+                    />
+                </UButton>
+            </UDropdownMenu>
         </template>
     </UHeader>
 </template>

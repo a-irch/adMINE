@@ -1,6 +1,7 @@
 import Config from '@/pages/Config.vue';
 import Console from '@/pages/Console.vue';
 import Home from '@/pages/Home.vue';
+import LogIn from '@/pages/LogIn.vue';
 import Players from '@/pages/Players.vue';
 import type { Component } from 'vue';
 
@@ -12,6 +13,7 @@ interface Route {
         label: string;
         icon: string;
         showInMenu: boolean;
+        hideLayout?: boolean;
     }
 }
 
@@ -57,5 +59,17 @@ export const routes : Route[] = [
             showInMenu: true
         }
     },
+    {
+
+        path: "/auth",
+        name: "login",
+        component: LogIn,
+        meta : {
+            label: "",
+            icon: '',
+            showInMenu: false,
+            hideLayout: true
+        }
+    }
 ]
 
