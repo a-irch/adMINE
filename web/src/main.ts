@@ -13,7 +13,7 @@ const router = createRouter({
 })
 
 router.beforeEach((to, _, next) => {
-  const isAuthenticated = localStorage.getItem('token') !== null;
+  const isAuthenticated = localStorage.getItem('accessToken') !== null;
 
   if (!isAuthenticated) {
     if (to.path !== "/auth") {

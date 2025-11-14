@@ -7,3 +7,9 @@ export const users = sqliteTable("users", {
     role : text("role").default("admin").notNull(),
     firstConnection: integer("first_connection", {mode: "boolean"}).default(true)
 })
+
+export const refreshToken = sqliteTable("refresh_token", {
+    id : integer("id").primaryKey({autoIncrement : true}),
+    userId : integer("user_id").references(() => users.id, {onDelete: 'cascade'}).notNull(),
+    token : text("token").notNull()
+})

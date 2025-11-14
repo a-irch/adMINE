@@ -1,7 +1,7 @@
 import { authAPI } from "@/services/api/authAPI";
-import { ref, type Ref } from "vue";
+import { ref } from "vue";
 
-const token = ref<string | null>(localStorage.getItem('token'));
+const token = ref<string | null>(localStorage.getItem('accessToken'));
 
 export const useAuth = () : {
     login : (username: string, password: string) => Promise<void>
@@ -11,8 +11,9 @@ export const useAuth = () : {
         try {
             const response = await authAPI.login(username, password)
 
-            localStorage.setItem("token", response.token)
-            localStorage.setItem("username", username)
+            localStorage.setItem("accessToken", response.accessToken)
+            localStorage.setItem("refreshToken", response.refreshToken)
+            localStorage.setItem("username", response.username)
             token.value = response.token;
         } catch (e : any) {
             throw new Error(e.message || 'Login failed');
@@ -21,7 +22,8 @@ export const useAuth = () : {
 
     const logout = (): void => {
         token.value = null;
-        localStorage.removeItem('token');
+        localStorage.removeItem('accessToken');
+        localStorage.removeItem('refreshToken');
         localStorage.removeItem('username');
     }
 

@@ -5,7 +5,7 @@ let socket : Socket | null = null;
 
 export const getSocket = (): Socket => {
   if (!socket) {
-    const token = localStorage.getItem("token");
+    const token = localStorage.getItem("accessToken");
 
     socket = io(config.API_URL, {
       autoConnect: false,

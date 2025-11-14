@@ -4,6 +4,10 @@ import { io, Socket } from "socket.io-client";
 import type { ServerStatus, ServerStatusChange, ResourcesUsage, StorageDistribution, ResourcesHistory, MemoryHistory, CPUHistory} from '@admine/shared/types/server' 
 import { type PlayerList } from "@admine/shared/types/game";
 import { connectSocket, getSocket } from "@/services/socket/socketService";
+import { refreshToken } from "@/services/api/httpClient";
+import { useAuth } from "./useAuth";
+
+const { logout } = useAuth();
 
 export const useWebSocket = () : {
     serverStatus : Ref<ServerStatus>, 
@@ -79,6 +83,21 @@ export const useWebSocket = () : {
             connected.value = false;
         })
     })
+
+    socket.on("connect_error", async (err) => {
+        if (err.message === "Invalid token") {
+            const newToken = await refreshToken();
+
+            if (!newToken) {
+            logout();
+            return;
+            }
+
+            socket.auth = { token: newToken };
+            socket.connect();
+        }
+    });
+
     onUnmounted(() => {
         if (socket) {
             socket.disconnect();
