@@ -28,6 +28,7 @@ import { createPlayerRouter } from "./network/routes/player";
 import { createConfigRouter } from "./network/routes/config";
 import { createAuthRouter } from "./network/routes/auth";
 import { socketAuth } from "./network/socket/auth";
+import { createUserRouter } from "./network/routes/user";
 
 logger.info("Starting adMINE backend service...");
 
@@ -63,6 +64,7 @@ app.use("/server", createServerRouter(mcServer));
 app.use("/game", createGameRouter(gameService));
 app.use("/players", createPlayerRouter(playerService));
 app.use("/config", createConfigRouter(configService));
+app.use("/user", createUserRouter());
 
 const io = new Server(server, {
     cors : {

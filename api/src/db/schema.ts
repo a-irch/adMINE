@@ -5,7 +5,7 @@ export const users = sqliteTable("users", {
     username : text("username").notNull().unique(),
     passwordHash : text("password_hash").notNull(),
     role : text("role").default("admin").notNull(),
-    firstConnection: integer("first_connection", {mode: "boolean"}).default(true)
+    changePassword: integer("change_password", {mode: "boolean"}).default(true)
 })
 
 export const refreshToken = sqliteTable("refresh_token", {

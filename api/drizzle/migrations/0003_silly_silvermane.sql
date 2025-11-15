@@ -1,0 +1,1 @@
+ALTER TABLE `users` RENAME COLUMN "first_connection" TO "change_password";
