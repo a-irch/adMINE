@@ -54,7 +54,6 @@ app.use(cors());
 app.use(express.json());
 
 app.use(logHandler)
-app.use(errorHandler)
 
 app.use("/auth", createAuthRouter());
 
@@ -65,6 +64,8 @@ app.use("/game", createGameRouter(gameService));
 app.use("/players", createPlayerRouter(playerService));
 app.use("/config", createConfigRouter(configService));
 app.use("/user", createUserRouter());
+
+app.use(errorHandler)
 
 const io = new Server(server, {
     cors : {

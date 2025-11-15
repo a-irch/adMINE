@@ -33,6 +33,10 @@ export class UserController {
         return await db.delete(users).where(eq(users.id, userId)).run()
     }
 
+    public async updateRole(username : string, newRole : string) {
+        return await db.update(users).set({role : newRole}).where(eq(users.username, username)).run();
+    }
+
     public async changePassword(username : string, oldPassword: string, newPassword: string) {
         try {
             const user = await db.select().from(users).where(eq(users.username, username)).get();
