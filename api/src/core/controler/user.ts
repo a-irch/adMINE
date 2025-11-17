@@ -18,12 +18,12 @@ export class UserController {
         return data;
     }
 
-    public async addUser(username : string) {
+    public async addUser(username : string, role : string) {
         const password = generatePassword(AUTH.RANDOM_PASSWORD_LENGTH);
         const passwordHash = await this.hashPassword(password);
 
         await db.insert(users).values({
-            username, passwordHash
+            username, passwordHash, role
         }).run();
 
         return { username, password };

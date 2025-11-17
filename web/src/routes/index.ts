@@ -3,6 +3,7 @@ import Console from '@/pages/Console.vue';
 import Home from '@/pages/Home.vue';
 import LogIn from '@/pages/LogIn.vue';
 import Players from '@/pages/Players.vue';
+import Settings from '@/pages/Settings.vue';
 import type { Component } from 'vue';
 
 interface Route {
@@ -57,6 +58,17 @@ export const routes : Route[] = [
             label: "Config",
             icon: 'i-lucide-cog',
             showInMenu: true
+        }
+    },
+    {
+
+        path: "/settings",
+        name: "settings",
+        component: Settings,
+        meta : {
+            label: "",
+            icon: '',
+            showInMenu: false
         }
     },
     {

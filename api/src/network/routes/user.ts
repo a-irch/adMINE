@@ -14,8 +14,9 @@ export const createUserRouter = () => {
     });
 
     router.post("/", requireRole(ROLES.ADMIN), async (req : Request, res : Response) => {
-        const { username } = req.body;
-        const response = await userController.addUser(username);
+        const { username, role } = req.body;
+        if (!username || !role) return res.status(400).json({message : "Missing fields"})
+        const response = await userController.addUser(username, role);
 
         res.status(200).json(response);
     });
