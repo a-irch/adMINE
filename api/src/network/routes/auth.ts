@@ -48,7 +48,7 @@ export const createAuthRouter = () => {
             token : refreshToken
         }).run();
 
-        res.json({ username : user.username, accessToken, refreshToken });
+        res.json({ username : user.username, role: user.role, accessToken, refreshToken });
     })
 
     router.post("/refresh", async (req: Request, res: Response) => {

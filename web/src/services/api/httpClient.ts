@@ -64,5 +64,6 @@ const logout = () => {
   localStorage.removeItem('accessToken');
   localStorage.removeItem('refreshToke');
   localStorage.removeItem('username');
+  localStorage.removeItem('userRole');
   window.location.href = "/auth";
 }

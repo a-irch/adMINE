@@ -4,15 +4,18 @@ import { routes as routesLists } from '../routes';
 import { useAuth } from '@/composables/useAuth';
 import { computed } from 'vue';
 import type { DropdownMenuItem } from '@nuxt/ui';
+import { ROLES } from '@admine/shared/types/user';
 
     const { logout } = useAuth();
+    const userIsAdmin = localStorage.getItem("userRole") === ROLES.ADMIN;
 
     const router = useRouter();
     const userMenuItems : DropdownMenuItem[] = [
         {
             label: 'Settings',
             icon: 'i-lucide-cog',
-            to :'/settings'
+            to :'/settings',
+            disabled: !userIsAdmin
         },
         {
             label: 'Logout',

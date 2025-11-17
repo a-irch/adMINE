@@ -14,6 +14,7 @@ export const useAuth = () : {
             localStorage.setItem("accessToken", response.accessToken)
             localStorage.setItem("refreshToken", response.refreshToken)
             localStorage.setItem("username", response.username)
+            localStorage.setItem("userRole", response.role)
             token.value = response.token;
         } catch (e : any) {
             throw new Error(e.message || 'Login failed');
@@ -25,6 +26,7 @@ export const useAuth = () : {
         localStorage.removeItem('accessToken');
         localStorage.removeItem('refreshToken');
         localStorage.removeItem('username');
+        localStorage.removeItem('userRole');
     }
 
     return {
