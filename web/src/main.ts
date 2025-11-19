@@ -13,15 +13,16 @@ const router = createRouter({
 })
 
 router.beforeEach((to, _, next) => {
-  const isAuthenticated = localStorage.getItem('token') !== null;
+  const isAuthenticated = localStorage.getItem('accessToken') !== null;
+    const allowed = ["/auth", "/change-password"];
 
   if (!isAuthenticated) {
-    if (to.path !== "/auth") {
+    if (!allowed.includes(to.path)) {
       return next("/auth");
-    } 
+    }
   }
 
-  if (isAuthenticated && to.path === "/auth") {
+  if (isAuthenticated && allowed.includes(to.path)) {
     return next("/");
   }
 

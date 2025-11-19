@@ -8,15 +8,14 @@ export const authAPI = {
                 username, password
             })
         }),
-    addUser : (username : string) => 
-        httpClient("/auth/user", {
-            method : "POST",
-            body : JSON.stringify({
-                username
-            })
-        }),
-    getUsers : () => 
-        httpClient("/auth/user",{
-            method : "GET"
+    ChangePassword : (
+        username : string, 
+        oldPassword : string, 
+        newPassword : string
+    ) => httpClient("/auth/change-password", {
+        method : "POST", 
+        body : JSON.stringify({
+            username, oldPassword, newPassword
         })
+    })
 }

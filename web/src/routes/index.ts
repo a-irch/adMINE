@@ -1,8 +1,11 @@
+import ChangePassword from '@/pages/ChangePassword.vue';
 import Config from '@/pages/Config.vue';
 import Console from '@/pages/Console.vue';
 import Home from '@/pages/Home.vue';
 import LogIn from '@/pages/LogIn.vue';
 import Players from '@/pages/Players.vue';
+import Security from '@/pages/Settings/Security.vue';
+import Users from '@/pages/Settings/Users.vue';
 import type { Component } from 'vue';
 
 interface Route {
@@ -61,6 +64,28 @@ export const routes : Route[] = [
     },
     {
 
+        path: "/settings/users",
+        name: "settings-users",
+        component: Users,
+        meta : {
+            label: "",
+            icon: '',
+            showInMenu: false
+        }
+    },
+    {
+
+        path: "/settings/security",
+        name: "settings-security",
+        component: Security,
+        meta : {
+            label: "",
+            icon: '',
+            showInMenu: false
+        }
+    },
+    {
+
         path: "/auth",
         name: "login",
         component: LogIn,
@@ -70,6 +95,17 @@ export const routes : Route[] = [
             showInMenu: false,
             hideLayout: true
         }
+    },
+    {
+
+        path: "/change-password",
+        name: "change-password",
+        component: ChangePassword,
+        meta : {
+            label: "",
+            icon: '',
+            showInMenu: false,
+            hideLayout: true
+        }
     }
 ]
-

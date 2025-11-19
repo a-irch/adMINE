@@ -8,6 +8,34 @@
       "when": 1763034593992,
       "tag": "0000_tearful_triton",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1763127843279,
+      "tag": "0001_brief_epoch",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1763162943093,
+      "tag": "0002_stiff_the_stranger",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1763247816281,
+      "tag": "0003_silly_silvermane",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1763249430661,
+      "tag": "0004_young_alice",
+      "breakpoints": true
     }
   ]
 }
