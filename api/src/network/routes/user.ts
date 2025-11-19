@@ -47,15 +47,5 @@ export const createUserRouter = () => {
         res.status(200).json(response);
     });
 
-    router.post("/password-change", async (req: Request, res : Response) => {
-        const { username, oldPassword, newPassword } = req.body;
-        if (!username || !oldPassword || !newPassword) {
-            return res.status(400).json({ message: "Missing fields" });
-        }
-        const response = await userController.changePassword(username, oldPassword, newPassword);
-
-        res.status(200).json({message : "Password successfully changed"});
-    })
-
     return router;
 }

@@ -40,6 +40,10 @@ export const createAuthRouter = () => {
             return res.status(401).json({message : "Username or password do not match"})
         }
 
+        if (user.changePassword) {
+            return res.status(400).json({message : "PASSWORD_CHANGE_REQUIRED"});
+        }
+
         const accessToken = generateAccessToken(user.id, user.username, user.role);
         const refreshToken = generateRefreshToken(user.id);
 
@@ -48,7 +52,7 @@ export const createAuthRouter = () => {
             token : refreshToken
         }).run();
 
-        res.json({ username : user.username, role: user.role, accessToken, refreshToken });
+        res.status(200).json({ username : user.username, role: user.role, accessToken, refreshToken });
     })
 
     router.post("/refresh", async (req: Request, res: Response) => {
@@ -85,6 +89,46 @@ export const createAuthRouter = () => {
 
         res.json({ accessToken: newAccessToken });
     })
+
+    router.post("/change-password", async (req: Request, res: Response) => {
+        const {username, oldPassword, newPassword} = req.body;
+        if (!username || !oldPassword || !newPassword) {
+            res.status(400).json({ message : "Missing fields !" })
+        }
+
+        const user = await db.select().from(users).where(eq(users.username, username)).get();
+
+        if (!user) {
+            return res.status(401).json({message : "Username or password do not match"})
+        }
+
+        const match = await bcrypt.compare(oldPassword, user.passwordHash);
+
+        if (!match) {
+            return res.status(401).json({message : "Old password do not match"})
+        }
+
+        const hashPassword = await bcrypt.hash(newPassword, 10)
+
+        await db
+            .update(users)
+            .set({
+                passwordHash: hashPassword,
+                changePassword: false,
+            })
+            .where(eq(users.username, username))
+            .run();
+        
+        const accessToken = generateAccessToken(user.id, user.username, user.role);
+        const refreshToken = generateRefreshToken(user.id);
+
+        db.insert(refreshTokenTable).values({
+            userId : user.id,
+            token : refreshToken
+        }).run();
+
+        res.status(200).json({ username : user.username, role: user.role, accessToken, refreshToken });
+    });
 
     return router;
 }

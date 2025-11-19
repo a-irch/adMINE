@@ -37,28 +37,6 @@ export class UserController {
         return await db.update(users).set({role : newRole}).where(eq(users.username, username)).run();
     }
 
-    public async changePassword(username : string, oldPassword: string, newPassword: string) {
-        try {
-            const user = await db.select().from(users).where(eq(users.username, username)).get();
-            if (!user) throw new Error("invalid user")
-            const valid = await bcrypt.compare(oldPassword, user.passwordHash);
-            if (!valid) throw new Error("invalid password")
-
-            const hashPassword = await this.hashPassword(newPassword);
-
-            return await db
-            .update(users)
-            .set({
-                passwordHash: hashPassword,
-                changePassword: false,
-            })
-            .where(eq(users.username, username))
-            .run();
-        } catch (e) {
-            throw new Error("Error while changing password")
-        }
-    }
-
     public async resetPassword(userId : number) {
         const newPassword = generatePassword(AUTH.RANDOM_PASSWORD_LENGTH);
         const newPasswordHash = await this.hashPassword(newPassword);

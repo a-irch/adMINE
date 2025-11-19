@@ -3,23 +3,49 @@ import { ref } from "vue";
 
 const token = ref<string | null>(localStorage.getItem('accessToken'));
 
+const storeUserData = (username : string, role : string, accessToken : string, refreshToken : string) => {
+    if (!username || !role || !accessToken || !refreshToken) {
+        throw new Error("Something went wrong please try again.")
+    }
+    localStorage.setItem("accessToken", accessToken)
+    localStorage.setItem("refreshToken", refreshToken)
+    localStorage.setItem("username", username)
+    localStorage.setItem("userRole", role)
+}
+
 export const useAuth = () : {
-    login : (username: string, password: string) => Promise<void>
+    login : (username: string, password: string) => Promise<string | void>
+    changePassword : (username : string, oldPassword : string, newPassword : string) => Promise<boolean | void>
     logout : () => void
 } => {
-    const login = async (username: string, password: string): Promise<void> => {
+    const login = async (username: string, password: string): Promise<string |void> => {
         try {
             const response = await authAPI.login(username, password)
 
-            localStorage.setItem("accessToken", response.accessToken)
-            localStorage.setItem("refreshToken", response.refreshToken)
-            localStorage.setItem("username", response.username)
-            localStorage.setItem("userRole", response.role)
+            storeUserData(response.username, response.role, response.accessToken, response.refreshToken)
             token.value = response.token;
         } catch (e : any) {
+
+            if (e.message.includes("PASSWORD_CHANGE_REQUIRED")){
+                return "PASSWORD_CHANGE_REQUIRED";
+            }
+
             throw new Error(e.message || 'Login failed');
         }
     };
+
+    const changePassword = async (username : string, oldPassword : string, newPassword : string) => {
+        try {
+            const response = await authAPI.ChangePassword(username, oldPassword, newPassword);
+
+            storeUserData(response.username, response.role, response.accessToken, response.refreshToken)
+            token.value = response.token;
+
+            return true
+        } catch (e: any) {
+            throw new Error(e.message || 'Password change failed');
+        }
+    }
 
     const logout = (): void => {
         token.value = null;
@@ -31,6 +57,7 @@ export const useAuth = () : {
 
     return {
         login,
-        logout
+        logout, 
+        changePassword
     }
 };

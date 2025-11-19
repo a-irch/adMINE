@@ -37,11 +37,22 @@ import * as z from 'zod'
     const onSubmit = async (payload: FormSubmitEvent<Schema>) => {
         errors.value = false;
         try {
-            await login(payload.data.username, payload.data.password);
+            const response = await login(payload.data.username, payload.data.password);
+
+            if (response === "PASSWORD_CHANGE_REQUIRED") {
+                await router.push({ 
+                    name: 'change-password', 
+                    state: { 
+                        username: payload.data.username,
+                        tempPassword: payload.data.password 
+                    } 
+                });
+                return;
+            }
 
             router.push('/');
         } catch (error) {
-            errors.value = true; 'Login failed. Username or password is incorrect.';
+            errors.value = true;
         }
     }
 </script>

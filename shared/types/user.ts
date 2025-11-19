@@ -3,6 +3,8 @@ export const ROLES = {
     ADMIN : "admin"
 };
 
+export type Role = (typeof ROLES)[keyof typeof ROLES];
+
 export const ROLES_LIST = Object.values(ROLES)
 
 export interface User { 
