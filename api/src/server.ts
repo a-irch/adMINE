@@ -29,6 +29,7 @@ import { createConfigRouter } from "./network/routes/config";
 import { createAuthRouter } from "./network/routes/auth";
 import { socketAuth } from "./network/socket/auth";
 import { createUserRouter } from "./network/routes/user";
+import { createInstanceRouter } from "./network/routes/instance";
 
 logger.info("Starting adMINE backend service...");
 
@@ -64,6 +65,7 @@ app.use("/game", createGameRouter(gameService));
 app.use("/players", createPlayerRouter(playerService));
 app.use("/config", createConfigRouter(configService));
 app.use("/user", createUserRouter());
+app.use("/instance", createInstanceRouter())
 
 app.use(errorHandler)
 

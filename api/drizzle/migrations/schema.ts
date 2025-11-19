@@ -18,3 +18,18 @@ export const users = sqliteTable("users", {
 	uniqueIndex("users_username_unique").on(table.username),
 ]);
 
+export const servers = sqliteTable("servers", {
+	id: integer().primaryKey({ autoIncrement: true }).notNull(),
+	name: text().notNull(),
+	folder: text().notNull(),
+	versio: text().notNull(),
+	initRam: integer("init_ram").notNull(),
+	maxRam: integer("max_ram").notNull(),
+	createdAt: integer("created_at").default(sql`(cast((julianday('now') - 2440587.5)*86400000 as integer))`),
+	passwordRcon: text("password_rcon").notNull(),
+	status: text().default("DOWNLOADING").notNull(),
+},
+(table) => [
+	uniqueIndex("servers_folder_unique").on(table.folder),
+]);
+
