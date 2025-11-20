@@ -9,8 +9,7 @@ export const createServerRouter = (mcServer: MinecraftServer): Router => {
     });
 
     router.post("/start", async (req: Request, res : Response) => {
-        const { init_memory, max_memory } = req.body;
-        await mcServer.start(init_memory, max_memory);
+        await mcServer.start();
         res.status(202).json({ message: "Minecraft server starting..." });
     });
 

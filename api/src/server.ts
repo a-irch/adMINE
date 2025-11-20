@@ -30,12 +30,12 @@ import { createAuthRouter } from "./network/routes/auth";
 import { socketAuth } from "./network/socket/auth";
 import { createUserRouter } from "./network/routes/user";
 import { createInstanceRouter } from "./network/routes/instance";
+import { InstanceManager } from "./core/manager/instance";
 
 logger.info("Starting adMINE backend service...");
 
 const rconManager = new RconManager();
 const processManager = new ServerProcessManager();
-const mcServer = new MinecraftServer(processManager, rconManager)
 const consoleService = new ConsoleService();
 
 processManager.on("console-output", (line: string) => {
@@ -45,8 +45,10 @@ processManager.on("console-output", (line: string) => {
 const gameService = new GameService(rconManager);
 const playerService = new PlayerService(config.minecraft.serverPath, rconManager);
 const configService = new ConfigService(config.minecraft.serverPath);
-
 const serverMonitor = new ServerMonitor(processManager)
+
+const mcServer = new MinecraftServer(processManager, rconManager, configService)
+const instanceManager = new InstanceManager(mcServer);
 
 const app = express();
 const server = http.createServer(app);
@@ -65,7 +67,7 @@ app.use("/game", createGameRouter(gameService));
 app.use("/players", createPlayerRouter(playerService));
 app.use("/config", createConfigRouter(configService));
 app.use("/user", createUserRouter());
-app.use("/instance", createInstanceRouter())
+app.use("/instance", createInstanceRouter(instanceManager))
 
 app.use(errorHandler)
 

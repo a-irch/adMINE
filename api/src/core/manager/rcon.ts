@@ -6,13 +6,18 @@ import { RCON } from "../../config/constants";
 export class RconManager {
     private rcon: Rcon | null = null;
     public isConnected = false;
+    private rcon_password : string = config.minecraft.rcon.password
 
     public async connect(): Promise<void> {
         if (this.rcon) {
             this.rcon.end().catch(() => {});
             this.rcon = null;
         }
-        this.rcon = new Rcon(config.minecraft.rcon);
+        this.rcon = new Rcon({
+            host : config.minecraft.rcon.host,
+            port : config.minecraft.rcon.port,
+            password: this.rcon_password
+        });
         await this.rcon.connect();
         this.isConnected = true;
 
@@ -43,6 +48,10 @@ export class RconManager {
     public async stopServer() {
         await this.sendCommand("stop");
         this.disconnect();
+    }
+
+    public setRCONPassword (password : string) : void {
+        this.rcon_password = password
     }
 
     public async sendCommand(command: string): Promise<string> {

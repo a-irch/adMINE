@@ -11,8 +11,8 @@
     const { startServer, stopServer, restartServer } = useServerControls(toast.add);
 
 
-    const handleStart = () => { startServer(1024, 2048) }
-    const handleRestart = () => { restartServer(1024, 2048) }
+    const handleStart = () => { startServer() }
+    const handleRestart = () => { restartServer() }
     const handleStop = () => { stopServer() }
     
     
