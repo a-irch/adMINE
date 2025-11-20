@@ -6,6 +6,7 @@ import { db } from "../../db";
 import { servers } from "../../db/schema";
 import { generatePassword } from "../../util/password";
 import { eq } from "drizzle-orm";
+import { ConfigService } from "../services/config";
 
 export class InstanceController {
     private serversFolder : string;
@@ -60,7 +61,36 @@ export class InstanceController {
                 logger.info(`Deleted instance folder: ${instancePath}`);
             }
         }
-
-        /*** Update servers : ***/
     }
+    
+    public async acceptEULA(id : number) {
+        const server = await db.select().from(servers).where(eq(servers.id, id)).get();
+        if (!server) throw new Error("Server not found");
+
+        if (server.status !== "NEEDS_EULA") { 
+            throw new Error("Server is not waiting for EULA");
+        }
+
+        const instancePath = path.join(this.serversFolder, server.folder);
+        const eulaPath = path.join(instancePath, "eula.txt");
+        
+        fs.writeFileSync(eulaPath, "eula=true\n");
+
+        const configService = new ConfigService(instancePath);
+        const props = configService.getParsedProperties() || {};
+
+        props['enable-rcon'] = true;
+        props['rcon.port'] = config.minecraft.rcon.port;
+        props['rcon.password'] = server.passwordRCON;
+        props['motd'] = `${server.name} - Hosted by adMINE`;
+        props['level-name'] = "maps/world";
+
+        configService.writeProperties(props);
+
+        await db.update(servers).set({status: "READY"}).where(eq(servers.id, id)).run();
+        
+        return { message: "EULA accepted and configuration applied." };
+    }
+
+    /*** Update servers : ***/
 }

@@ -1,12 +1,22 @@
 import { Request, Response, Router } from "express";
 import { InstanceController } from "../../core/controler/instance";
 import { InstanceManager } from "../../core/manager/instance";
+import { MojangService } from "../../core/services/mojang";
+import { requireRole } from "../middleware/role";
+import { ROLES } from "@admine/shared/types/user";
+import { InstallerService } from "../../core/services/installer";
+import path from "path";
+import config from "../../config/config";
 
-export const createInstanceRouter = (instanceManager : InstanceManager) : Router => {
+export const createInstanceRouter = (
+    instanceManager : InstanceManager,
+    installerService: InstallerService
+) : Router => {
     const router = Router();
     const instanceController = new InstanceController() 
+    const mojangService = new MojangService()
 
-    router.post("/:id/select", async (req : Request, res : Response) => {
+    router.post("/:id/select", requireRole(ROLES.ADMIN), async (req : Request, res : Response) => {
         try {
             const id = Number(req.params.id);
             const instance = await instanceManager.switchServer(id);
@@ -16,22 +26,39 @@ export const createInstanceRouter = (instanceManager : InstanceManager) : Router
         }
     })
 
-    router.get("/", async (req : Request, res : Response) => {
+    router.post("/:id/eula", requireRole(ROLES.ADMIN), async (req: Request, res: Response) => {
+        try {
+            const id = Number(req.params.id);
+            await instanceController.acceptEULA(id);
+            res.status(200).json({ message: "EULA accepted, server is ready." });
+        } catch (error: any) {
+            res.status(400).json({ message: error.message });
+        }
+    });
+
+    router.get("/versions", async (req : Request, res : Response) => {
+        const data = await mojangService.getVersions();
+        res.status(200).json(data)
+    });
+
+    router.get("/", requireRole(ROLES.ADMIN), async (req : Request, res : Response) => {
         const data = await instanceController.getAllServers();
         res.status(201).json({ current : instanceManager.getCurrent(), list : data })
     })
 
-    router.post("/", async (req: Request, res: Response) => {
+    router.post("/", requireRole(ROLES.ADMIN), async (req: Request, res: Response) => {
         const {
             name,
             folder, 
             version,
+            url,
+            releaseTime,
             initRam,
             maxRam
         } = req.body;
 
-        if (!name || !folder || !version || !initRam || !maxRam) {
-            res.status(400).json({message : "Missing fields"})
+        if (!name || !folder || !version || !url || !initRam || !releaseTime || !maxRam) {
+            return res.status(400).json({message : "Missing fields"})
         }
 
         const newInstance = await instanceController.createServer(
@@ -41,10 +68,16 @@ export const createInstanceRouter = (instanceManager : InstanceManager) : Router
             initRam,
             maxRam
         );
-        res.status(201).json(newInstance);
+
+        const downloadUrl = await mojangService.getServerJarUrl(url);
+        const jarDestination = path.join(config.admine.homeFolder, config.admine.serversFolder, folder) 
+
+        installerService.installInstance(Number(newInstance?.lastInsertRowid), jarDestination, downloadUrl);
+
+        res.status(201).json({message : "Installing new instance !"});        
     })
 
-    router.delete("/", async (req: Request, res: Response) => {
+    router.delete("/", requireRole(ROLES.ADMIN), async (req: Request, res: Response) => {
         const { id, cleanFolder } = req.body;
         if (!id) {
             res.status(400).json({message : "Missing field 'id'"})

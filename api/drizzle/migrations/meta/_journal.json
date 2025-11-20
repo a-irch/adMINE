@@ -43,6 +43,13 @@
       "when": 1763568381443,
       "tag": "0005_peaceful_princess_powerful",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1763651218183,
+      "tag": "0006_round_luckman",
+      "breakpoints": true
     }
   ]
 }

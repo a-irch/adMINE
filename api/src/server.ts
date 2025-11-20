@@ -31,6 +31,7 @@ import { socketAuth } from "./network/socket/auth";
 import { createUserRouter } from "./network/routes/user";
 import { createInstanceRouter } from "./network/routes/instance";
 import { InstanceManager } from "./core/manager/instance";
+import { InstallerService } from "./core/services/installer";
 
 logger.info("Starting adMINE backend service...");
 
@@ -49,6 +50,7 @@ const serverMonitor = new ServerMonitor(processManager)
 
 const mcServer = new MinecraftServer(processManager, rconManager, configService)
 const instanceManager = new InstanceManager(mcServer);
+const installerService = new InstallerService();
 
 const app = express();
 const server = http.createServer(app);
@@ -67,7 +69,7 @@ app.use("/game", createGameRouter(gameService));
 app.use("/players", createPlayerRouter(playerService));
 app.use("/config", createConfigRouter(configService));
 app.use("/user", createUserRouter());
-app.use("/instance", createInstanceRouter(instanceManager))
+app.use("/instance", createInstanceRouter(instanceManager, installerService))
 
 app.use(errorHandler)
 
@@ -79,7 +81,7 @@ const io = new Server(server, {
 
 io.use(socketAuth);
 
-new WebSocketManager(io, mcServer, serverMonitor, consoleService, gameService);
+new WebSocketManager(io, mcServer, serverMonitor, consoleService, gameService, installerService);
 
 server.listen(config.port, () => {
     logger.info(`Service started. API and WebSocket listening on port ${config.port}`);

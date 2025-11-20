@@ -6,6 +6,7 @@ import logger from "../config/logger";
 import { ServerStatusChange } from "@admine/shared/types/server";
 import { ConsoleService } from "../core/services/console";
 import { start } from "repl";
+import { InstallerService } from "../core/services/installer";
 
 export class WebSocketManager {
 
@@ -14,7 +15,8 @@ export class WebSocketManager {
         private readonly mcServer: MinecraftServer,
         private readonly monitor: ServerMonitor,
         private readonly consoleService: ConsoleService,
-        private readonly gameService: GameService
+        private readonly gameService: GameService,
+        private readonly installerService : InstallerService
     ) {
         this.setupListeners();
     }
@@ -63,5 +65,9 @@ export class WebSocketManager {
         this.monitor.on("monitoring", (metrics) => {
             this.io.emit("monitoring:metrics", metrics);
         });
+
+        this.installerService.on("installation:status", (payload) => {
+            this.io.emit("installation:status", payload);
+        })
     }
 }

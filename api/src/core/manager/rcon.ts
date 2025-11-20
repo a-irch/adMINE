@@ -36,7 +36,7 @@ export class RconManager {
                 await this.connect();
                 return;
             } catch (err: any) {
-                logger.warn(`RCON attempt ${attempt} failed`, err);
+                logger.warn(`RCON attempt ${attempt} failed`, err.message);
                 if (attempt < RCON.RECONNECT_ATTEMPT) {
                     await new Promise((r) => setTimeout(r, RCON.RECONNECT_DELAY));
                 }
