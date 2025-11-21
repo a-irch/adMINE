@@ -83,6 +83,9 @@ export const createInstanceRouter = (
             res.status(400).json({message : "Missing field 'id'"})
         }
         await instanceController.deleteInstance(id, cleanFolder);
+        if(instanceManager.getCurrent() == id) {
+            await instanceManager.deselectAll()
+        }
         res.status(200).json({message : "Server successfully deleted"});
     })
 

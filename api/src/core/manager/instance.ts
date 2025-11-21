@@ -29,6 +29,10 @@ export class InstanceManager {
         }
     }
 
+    public deselectAll() {
+        this.currentServer = null
+    }
+
     public getCurrent() : null | number {
         return this.currentServer;
     }
