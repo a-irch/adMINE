@@ -31,7 +31,7 @@
                 size="md" 
                 color="success" 
                 variant="outline" 
-                v-if="!(current !== null && current == item.id)"    
+                v-if="!(current !== null && current === item.id)"    
                 @click="selectInstance(item.id)"
             />
             <UButton 

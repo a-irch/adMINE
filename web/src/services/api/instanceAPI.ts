@@ -2,6 +2,7 @@ import { httpClient } from "./httpClient";
 
 export const instanceAPI = {
     getVersions : () => httpClient("/instance/versions"),
+    getVersionsById : (id : number) => httpClient(`/instance/${id}/:id/details`),
     getInstance : () => httpClient("/instance"),
     deleteInstance : (id : number, cleanFolder? : boolean) => httpClient("/instance", {
         method : "DELETE",

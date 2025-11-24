@@ -19,6 +19,7 @@ export const useWebSocket = () : {
     storageDistribution : Ref<StorageDistribution|undefined>;
     playerList: Ref<PlayerList>;
     gameTime: Ref<number>;
+    installationStatus : Ref<{id: number, status: string} | null>;
     sendCommand: (command: string) => void
 } => {
     const serverStatus = ref<ServerStatus>('offline');
@@ -29,6 +30,7 @@ export const useWebSocket = () : {
     const storageDistribution = ref<StorageDistribution>();
     const consoleLogs = ref<string[]>([]);
     const playerList = ref<PlayerList>({online: 0, max: 0, list: []});
+    const installationStatus = ref<{id: number, status: string} | null>(null);
     const gameTime = ref<number>(0);
 
     const socket : Socket = getSocket();
@@ -69,6 +71,10 @@ export const useWebSocket = () : {
 
         socket.on('game:players', (list : PlayerList) => {
             playerList.value = list;
+        })
+        
+        socket.on('installation:status', (payload: {id: number, status: string}) => {
+            installationStatus.value = payload;
         })
 
         socket.on('game:time', (time: number) => {
@@ -133,6 +139,7 @@ export const useWebSocket = () : {
         storageDistribution,
         playerList,
         gameTime,
+        installationStatus,
         sendCommand,
     };
 

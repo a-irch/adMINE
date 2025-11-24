@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { useInstance } from '@/composables/useInstance';
-import type { Version, VersionManifest } from '@admine/shared/types/mojang';
+import type { VersionManifest } from '@admine/shared/types/mojang';
 import type { FormSubmitEvent, RadioGroupItem } from '@nuxt/ui'
 import { computed, onMounted, reactive, ref } from 'vue';
+import { useRouter } from 'vue-router';
 import * as z from "zod"
+
+    const router = useRouter();
 
     const schema = z.object({
         name : z.string("Name is required"),
@@ -57,8 +60,14 @@ import * as z from "zod"
         versions.value = await getVersions();
     })
 
-    const onSubmit = (event: FormSubmitEvent<Schema>) => {
-        addInstance(event.data)
+    const onSubmit = async (event: FormSubmitEvent<Schema>) => {
+        const newId = await addInstance(event.data);
+        if (newId) {
+            router.push({
+                name: 'progress-instance',
+                state: { id: Number(newId) }
+            });
+        }
     }
 </script>
 

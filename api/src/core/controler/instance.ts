@@ -16,7 +16,21 @@ export class InstanceController {
     }
 
     public async getAllServers() {
-        return await db.select().from(servers).all();
+        return await db.select({
+            id : servers.id, 
+            name : servers.name, 
+            version : servers.version,
+            status : servers.status
+        }).from(servers).all();
+    }
+
+    public async getServerById(id : number) {
+        return await db.select({
+            id : servers.id, 
+            name : servers.name, 
+            version : servers.version,
+            status : servers.status
+        }).from(servers).where(eq(servers.id, id)).get();
     }
 
     public createServer = (

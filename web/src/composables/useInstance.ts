@@ -4,13 +4,19 @@ import type { VersionManifest } from "@admine/shared/types/mojang"
 
 export const useInstance = () : {
     getInstance : () => Promise<any>
+    getInstanceById : (id : number) => Promise<any>
     getVersions : () => Promise<VersionManifest>
     selectInstance : (id : number) => Promise<void>
     deleteInstance : (id : number) => Promise<void>
-    addInstance : (datas : Schema) => Promise<boolean>
+    addInstance : (datas : Schema) => Promise<number | boolean>
+    acceptEULA : (id : number) => Promise<boolean>
 } => {
     const getInstance = async () => {
         const data = await instanceAPI.getInstance();
+        return data
+    }
+    const getInstanceById = async (id : number) => {
+        const data = await instanceAPI.getVersionsById(id);
         return data
     }
     const getVersions = async () : Promise<VersionManifest> => {
@@ -25,19 +31,28 @@ export const useInstance = () : {
         const data = await instanceAPI.deleteInstance(id, true);
         return data;
     }
-    const addInstance = async (datas : Schema) : Promise<boolean> => {
-        const response = await instanceAPI.addInstance(datas)
+    const addInstance = async (datas : Schema) : Promise<number> => {
+        try {
+            const response = await instanceAPI.addInstance(datas)
+            return response.id
+        } catch (error) {
+            throw new Error("Failed to add a new instance")
+        }       
+    }
+    const acceptEULA = async (id : number) : Promise<boolean> => {
+        const response = await instanceAPI.acceptEULA(id);
         if (!response) {
             return true;
         }
-        return false;
+        return false;;
     }
-
     return {
         getInstance,
+        getInstanceById,
         getVersions,
         selectInstance, 
         deleteInstance,
-        addInstance
+        addInstance, 
+        acceptEULA
     }
 }

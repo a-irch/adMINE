@@ -46,6 +46,16 @@ export const createInstanceRouter = (
         res.status(201).json({ current : instanceManager.getCurrent(), list : data })
     })
 
+    router.get("/:id/details", requireRole(ROLES.ADMIN), async (req: Request, res: Response) => {
+        try {
+            const id = Number(req.params.id);
+            const data = await instanceController.getServerById(id);
+            res.status(201).json(data)
+        } catch (error : any) {
+            res.status(400).json({message : "Enable to find this server"})
+        }
+    });
+
     router.post("/", requireRole(ROLES.ADMIN), async (req: Request, res: Response) => {
         const {
             name,
@@ -74,7 +84,7 @@ export const createInstanceRouter = (
 
         installerService.installInstance(Number(newInstance?.lastInsertRowid), jarDestination, downloadUrl);
 
-        res.status(201).json({message : "Installing new instance !"});        
+        res.status(201).json({message : "Installing new instance !", id : newInstance?.lastInsertRowid});        
     })
 
     router.delete("/", requireRole(ROLES.ADMIN), async (req: Request, res: Response) => {
@@ -84,7 +94,7 @@ export const createInstanceRouter = (
         }
         await instanceController.deleteInstance(id, cleanFolder);
         if(instanceManager.getCurrent() == id) {
-            await instanceManager.deselectAll()
+             await instanceManager.deselectAll()
         }
         res.status(200).json({message : "Server successfully deleted"});
     })
