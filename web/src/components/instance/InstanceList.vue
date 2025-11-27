@@ -43,13 +43,7 @@
                 v-else  
                 @click="finishInstall(item.id)"
             >Finish installation</UButton>
-            <UButton 
-                icon="i-lucide-trash-2" 
-                size="md" 
-                color="error" 
-                variant="outline" 
-                @click="deleteInstance(item.id)"
-            />
+            <ConfirmDeletionModal :name="item.name" :id="item.id" :delete-instance="deleteInstance"/>
         </div>
         </li>
     </ul>
