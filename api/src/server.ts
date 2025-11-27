@@ -29,12 +29,14 @@ import { createConfigRouter } from "./network/routes/config";
 import { createAuthRouter } from "./network/routes/auth";
 import { socketAuth } from "./network/socket/auth";
 import { createUserRouter } from "./network/routes/user";
+import { createInstanceRouter } from "./network/routes/instance";
+import { InstanceManager } from "./core/manager/instance";
+import { InstallerService } from "./core/services/installer";
 
 logger.info("Starting adMINE backend service...");
 
 const rconManager = new RconManager();
 const processManager = new ServerProcessManager();
-const mcServer = new MinecraftServer(processManager, rconManager)
 const consoleService = new ConsoleService();
 
 processManager.on("console-output", (line: string) => {
@@ -42,10 +44,13 @@ processManager.on("console-output", (line: string) => {
 });
 
 const gameService = new GameService(rconManager);
-const playerService = new PlayerService(config.minecraft.serverPath, rconManager);
-const configService = new ConfigService(config.minecraft.serverPath);
-
+const playerService = new PlayerService("", rconManager);
+const configService = new ConfigService("");
 const serverMonitor = new ServerMonitor(processManager)
+
+const mcServer = new MinecraftServer(processManager, rconManager, configService)
+const instanceManager = new InstanceManager(mcServer, playerService, serverMonitor);
+const installerService = new InstallerService();
 
 const app = express();
 const server = http.createServer(app);
@@ -64,6 +69,7 @@ app.use("/game", createGameRouter(gameService));
 app.use("/players", createPlayerRouter(playerService));
 app.use("/config", createConfigRouter(configService));
 app.use("/user", createUserRouter());
+app.use("/instance", createInstanceRouter(instanceManager, installerService))
 
 app.use(errorHandler)
 
@@ -75,7 +81,7 @@ const io = new Server(server, {
 
 io.use(socketAuth);
 
-new WebSocketManager(io, mcServer, serverMonitor, consoleService, gameService);
+new WebSocketManager(io, mcServer, serverMonitor, consoleService, gameService, installerService);
 
 server.listen(config.port, () => {
     logger.info(`Service started. API and WebSocket listening on port ${config.port}`);

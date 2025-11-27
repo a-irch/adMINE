@@ -26,7 +26,7 @@ import { useWebSocket } from '@/composables/useWebSocket';
                     label: 'Restart server',
                     color: 'neutral',
                     onClick: () => {
-                        restartServer(1024, 2048);
+                        restartServer();
                     }
                 }]
             })

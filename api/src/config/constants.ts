@@ -4,6 +4,10 @@ export const AUTH = {
     REFRESH_TOKEN_DURATION_DAYS : 7
 };
 
+export const INSTANCE = {
+    JAR_NAME : "server.jar"
+}
+
 export const RCON = {
     RECONNECT_ATTEMPT : 5,
     RECONNECT_DELAY : 3000

@@ -4,13 +4,14 @@ import config from "../../config/config";
 
 export class ServerProcessManager extends EventEmitter {
     private process: ChildProcess | null = null;
+    private cwd : string = "";
 
     public start(memoryArgs: string): void {
         if (this.process) throw new Error("Server process already running");
 
         this.emit("starting");
         const args = [...memoryArgs.split(" "), "-jar", config.minecraft.jarFile, "nogui"];
-        this.process = spawn(config.javaPath, args, { cwd: config.minecraft.serverPath });
+        this.process = spawn(config.javaPath, args, { cwd: this.cwd });
         this.process.stdout?.on("data", (data: Buffer) => {
             const log = data.toString();
             this.emit("console-output", log);
@@ -35,5 +36,9 @@ export class ServerProcessManager extends EventEmitter {
 
     public getPID(): number | undefined {
         return this.process?.pid;
+    }
+
+    public setCwd(path : string) {
+        this.cwd = path
     }
 }

@@ -5,11 +5,15 @@ import path from "path";
 import { BannedIp, BannedPlayer, OpPlayer } from "@admine/shared/types/players";
 
 export class PlayerService extends BaseService {
+
+    private serverPath: string;
+    
     constructor(
-        private readonly serverPath: string,
+        serverPath: string,
         private readonly rcon: RconManager
     ) {
         super();
+        this.serverPath = serverPath;
     }
 
     private handleCommonErrors(response: string, target: string): void {
@@ -75,6 +79,7 @@ export class PlayerService extends BaseService {
     }
 
     private async readListFile(fileName: string): Promise<any[]> {
+        if (!this.serverPath) return [];
         const file = path.join(this.serverPath, fileName);
         try {
             const data = await fs.readFile(file, "utf-8");
@@ -112,5 +117,10 @@ export class PlayerService extends BaseService {
         const res = await this.rcon.sendCommand(`pardon-ip ${ip}`);
         if (!res.startsWith("Unbanned IP")) this.handleCommonErrors(res, ip);
         this.logInfo(`IP ${ip} unbanned`);
+    }
+
+    public setServerPath(path: string) {
+        this.serverPath = path;
+        this.logInfo(`Player service path updated to : ${this.serverPath}`);
     }
 }

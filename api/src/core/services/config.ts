@@ -3,14 +3,15 @@ import { readFileSync, writeFileSync } from "fs";
 import { ServerProperties } from "@admine/shared/types/config";
 
 export class ConfigService extends BaseService {
-    private readonly path: string;
+    private path: string;
 
     constructor(serverPath: string) {
         super();
         this.path = `${serverPath}/server.properties`;
     }
 
-    public getParsedProperties(): ServerProperties {
+    public getParsedProperties(): ServerProperties | any {
+        if (!this.path || this.path === "/server.properties") return {};
         try {
             const result: Record<string, any> = {};
             const data = readFileSync(this.path, "utf8");
@@ -64,5 +65,10 @@ export class ConfigService extends BaseService {
         if (typeof props["white-list"] !== "boolean")
             this.logError("Missing or invalid whitelist property");
         return props["white-list"];
+    }
+
+    public setServerPath (serverPath : string) : void {
+        this.path = `${serverPath}/server.properties`;
+        this.logInfo(`Config path updated to : ${this.path}`)
     }
 }

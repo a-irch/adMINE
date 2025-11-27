@@ -2,6 +2,9 @@ import ChangePassword from '@/pages/ChangePassword.vue';
 import Config from '@/pages/Config.vue';
 import Console from '@/pages/Console.vue';
 import Home from '@/pages/Home.vue';
+import CreateInstance from '@/pages/Instance/CreateInstance.vue';
+import Instance from '@/pages/Instance/Instance.vue';
+import Progress from '@/pages/Instance/Progress.vue';
 import LogIn from '@/pages/LogIn.vue';
 import Players from '@/pages/Players.vue';
 import Security from '@/pages/Settings/Security.vue';
@@ -106,6 +109,36 @@ export const routes : Route[] = [
             icon: '',
             showInMenu: false,
             hideLayout: true
+        }
+    },
+    {
+        path: "/instance",
+        name: "instance",
+        component: Instance,
+        meta : {
+            label: "",
+            icon: '',
+            showInMenu: false,
+        }
+    },
+    {
+        path: "/instance/create",
+        name: "create-instance",
+        component: CreateInstance,
+        meta : {
+            label: "",
+            icon: '',
+            showInMenu: false,
+        }
+    },
+    {
+        path: "/instance/progress",
+        name: "progress-instance",
+        component: Progress,
+        meta : {
+            label: "",
+            icon: '',
+            showInMenu: false,
         }
     }
 ]

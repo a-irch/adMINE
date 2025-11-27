@@ -10,9 +10,9 @@ interface Config {
     admine : {
         homeFolder : string;
         dbFile : string;
+        serversFolder : string;
     }
     minecraft : {
-        serverPath: string;
         jarFile: string;
         rcon: {
             password : string;
@@ -31,9 +31,9 @@ const config : Config = {
     admine : {
         homeFolder : process.env.ADMINE_HOME_FOLDER || "/var/adMINE",
         dbFile : process.env.ADMINE_DB_FILE || "datas.db",
+        serversFolder : process.env.ADMINE_SERVERS_FOLDER || "servers"
     },
     minecraft : {
-        serverPath : process.env.SERVER_PATH || "/defaultMcServerPath",
         jarFile : process.env.JAR_FILE ||"server.jar",
         rcon: {
             password : process.env.RCON_PASSWORD || "",

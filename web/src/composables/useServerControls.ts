@@ -1,14 +1,14 @@
 import { serverAPI } from "@/services/api/serverAPI";
 
 export const useServerControls = (add: (toast: Partial<Toast>) => Toast) : {
-    startServer : (init_memory : number, max_memory : number) => Promise<void>;
-    restartServer : (init_memory : number, max_memory : number) => Promise<void>;
+    startServer : () => Promise<void>;
+    restartServer : () => Promise<void>;
     stopServer : () => Promise<void>;
 } => {
 
-    const startServer = async (init_memory : number = 1024, max_memory : number = 2048) => {
+    const startServer = async () => {
         try { 
-            serverAPI.start(init_memory, max_memory)
+            serverAPI.start();
             add({
                     title: 'Minecraft Server starting...',
                     icon: 'i-lucide-circle-check',
@@ -25,9 +25,9 @@ export const useServerControls = (add: (toast: Partial<Toast>) => Toast) : {
         }
     }
     
-    const restartServer = async (init_memory : number = 1024, max_memory : number = 2048) => {
+    const restartServer = async () => {
         try { 
-            serverAPI.restart(init_memory, max_memory)
+            serverAPI.restart();
             add({
                     title: 'Minecraft Server restarting...',
                     icon: 'i-lucide-circle-check',

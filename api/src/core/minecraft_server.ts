@@ -3,15 +3,18 @@ import { ServerProcessManager } from "./manager/server_process";
 import { RconManager } from "./manager/rcon";
 import type { ServerStatus, ServerStatusChange } from "@admine/shared/types/server";
 import logger from "../config/logger";
+import { ConfigService } from "./services/config";
 
 
 export class MinecraftServer extends EventEmitter {
     private status: ServerStatus = "offline";
     private lastChange: Date = new Date();
+    private memory : {init : number, max : number} = {init : 1024, max: 2048}
 
     constructor(
         private readonly processManager: ServerProcessManager,
-        private readonly rconManager: RconManager
+        private readonly rconManager: RconManager,
+        private readonly configService : ConfigService
     ) {
         super();
         this.bindProcessEvents();
@@ -39,9 +42,9 @@ export class MinecraftServer extends EventEmitter {
         logger.info(`[emitting] status-change : ${status}`)
     }
 
-    async start(init_memory: number, max_memory: number) : Promise<void> {
+    async start() : Promise<void> {
         if (this.status !== "offline") throw new Error("Server not offline");
-        const args = `-Xmx${max_memory}m -Xms${init_memory}m`;
+        const args = `-Xmx${this.memory.max}m -Xms${this.memory.init}m`;
         try {
             this.processManager.start(args);
         } catch (error) {
@@ -55,13 +58,13 @@ export class MinecraftServer extends EventEmitter {
         await this.rconManager.stopServer()
     }
 
-    async restart(init_memory: number, max_memory: number) {
+    async restart() {
         if (this.status !== "online") throw new Error("Server not online");
         this.setStatus("restarting")
         await this.rconManager.stopServer();
 
         this.processManager.once("offline", () => {
-            const args = `-Xmx${max_memory}m -Xms${init_memory}m`;
+            const args = `-Xmx${this.memory.max}m -Xms${this.memory.init}m`;
             this.processManager.start(args);
         });
     }
@@ -70,6 +73,26 @@ export class MinecraftServer extends EventEmitter {
         return await this.rconManager.sendCommand(cmd);
     }
 
+    public async loadInstance(path: string, rcon_password : string, init_memory : number, max_memory : number) {
+        if (this.status !== "offline") {
+            throw new Error("Cannot switch instance while server is running. Stop it first.");
+        }
+
+        if(this.rconManager.isConnected) {
+             this.rconManager.disconnect();
+        }
+
+        logger.info(`Switching context to instance at: ${path}`);
+
+        this.processManager.setCwd(path);
+        this.configService.setServerPath(path);
+        this.setMemory(init_memory, max_memory);
+        this.rconManager.setRCONPassword(rcon_password);
+    }
+
+    public setMemory(init : number, max : number) {
+        this.memory = {init, max};
+    }
 
     getStatus() : ServerStatusChange {
         return { status: this.status, lastChanged: this.lastChange.toISOString() };
