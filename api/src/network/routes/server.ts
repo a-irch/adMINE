@@ -5,7 +5,7 @@ export const createServerRouter = (mcServer: MinecraftServer): Router => {
     const router = Router();
 
     router.get("/status", (req: Request, res : Response) => {
-        res.status(200).json({ status: mcServer.getStatus() });
+        res.status(200).json(mcServer.getStatus());
     });
 
     router.post("/start", async (req: Request, res : Response) => {

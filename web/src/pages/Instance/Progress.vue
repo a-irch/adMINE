@@ -2,11 +2,12 @@
 import { useInstance } from '@/composables/useInstance';
 import { useWebSocket } from '@/composables/useWebSocket';
 import type { StepperItem } from '@nuxt/ui';
+import { item } from '@unovis/ts/components/bullet-legend/style';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
     const router = useRouter();
-    const { acceptEULA, getInstanceById } = useInstance();
+    const { acceptEULA, getInstanceById, selectInstance } = useInstance();
     const { installationStatus } = useWebSocket();
 
     const instanceId = history.state.id as number;
@@ -80,6 +81,11 @@ import { useRoute, useRouter } from 'vue-router';
         currentStatus.value = 'READY';
     };
 
+    const setInstance = async () => {
+        await selectInstance(instanceId);
+        router.push("/")
+    }
+
     watch(installationStatus, (newPayload) => {
         if (newPayload && newPayload.id === instanceId) {
             currentStatus.value = newPayload.status;
@@ -107,7 +113,7 @@ import { useRoute, useRouter } from 'vue-router';
                 v-if="currentStatus === `READY`"
                 class="flex gap-2.5 justify-center p-4"
             >
-                <UButton size="lg" @click="">Use this server</UButton>
+                <UButton size="lg" @click="setInstance()">Use this server</UButton>
                 <UButton size="lg" to="/instance">Go to servers list</UButton>
             </div>
         </div>

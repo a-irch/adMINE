@@ -3,6 +3,7 @@ import { instanceAPI } from "@/services/api/instanceAPI"
 import type { VersionManifest } from "@admine/shared/types/mojang"
 
 export const useInstance = () : {
+    getCurrent : () => Promise<{ id : number, name : string, version : string }>
     getInstance : () => Promise<any>
     getInstanceById : (id : number) => Promise<any>
     getVersions : () => Promise<VersionManifest>
@@ -11,12 +12,16 @@ export const useInstance = () : {
     addInstance : (datas : Schema) => Promise<number | boolean>
     acceptEULA : (id : number) => Promise<boolean>
 } => {
+    const getCurrent = async () => {
+        const data = await instanceAPI.getCurrent();
+        return data
+    }
     const getInstance = async () => {
         const data = await instanceAPI.getInstance();
         return data
     }
     const getInstanceById = async (id : number) => {
-        const data = await instanceAPI.getVersionsById(id);
+        const data = await instanceAPI.getInstanceById(id);
         return data
     }
     const getVersions = async () : Promise<VersionManifest> => {
@@ -47,6 +52,7 @@ export const useInstance = () : {
         return false;;
     }
     return {
+        getCurrent,
         getInstance,
         getInstanceById,
         getVersions,

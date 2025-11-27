@@ -13,6 +13,9 @@ import { useRouter } from 'vue-router';
     }
     const fetchInstances = async () => {
         const data = await getInstance();
+        if (data.list.length < 1) {
+            router.push("/instance/create")
+        }
         instancesList.value = data.list;
         currentInstance.value = data.current;
     }
@@ -23,7 +26,13 @@ import { useRouter } from 'vue-router';
     }
     const select = async (id: number) => {
         await selectInstance(id);
-        await fetchInstances();
+        router.push("/")
+    }
+    const finishInstall = async (id: number) => {
+        router.push({
+            name: 'progress-instance',
+            state: { id }
+        });
     }
 
     onMounted(async () => {
@@ -55,6 +64,7 @@ import { useRouter } from 'vue-router';
                     :items="instancesList"
                     :delete-instance="instanceDelete"
                     :select-instance="select"
+                    :finish-install="finishInstall"
                 />
             </div>
 

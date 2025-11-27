@@ -1,22 +1,26 @@
 <script setup lang="ts">
-    import { computed } from "vue";
+    import { computed, onMounted, ref } from "vue";
     import { useWebSocket } from '@/composables/useWebSocket'
     import StatusBadge from "../components/minecraft_server/StatusBadge.vue";
     import { formatMinecraftTime } from "@admine/shared/utils/format";
     import { useServerControls } from "@/composables/useServerControls";
+    import { ROLES } from "@admine/shared/types/user";
+    import { useInstance } from "@/composables/useInstance";
 
     const toast = useToast();
 
     const { serverStatus, statusChange, memoryUsage, cpuUsage, playerList, gameTime, storageDistribution } = useWebSocket();
+    const { getCurrent } = useInstance();
     const { startServer, stopServer, restartServer } = useServerControls(toast.add);
-
 
     const handleStart = () => { startServer() }
     const handleRestart = () => { restartServer() }
     const handleStop = () => { stopServer() }
-    
-    
 
+    const instanceDetail = ref<{id: number, name : string, version : string} | null>(null)
+
+    const userIsAdmin = localStorage.getItem("userRole") === ROLES.ADMIN;
+    
     const disableStop = computed(() => serverStatus.value !== "online")
     const disableStart = computed(() => serverStatus.value !== "offline")
 
@@ -26,17 +30,54 @@
     })
 
     const formattedTime = computed(() => formatMinecraftTime(gameTime.value))
+
+    onMounted(async() => {
+        const data = await getCurrent();
+        instanceDetail.value = {
+            id : data.id, 
+            name : data.name,
+            version : data.version
+        }
+    })
 </script>
 
 <template>
     <UCard>
         <template #header>
-            <div class="flex justify-between">
+            <div v-if="instanceDetail" class="flex items-center justify-between">
                 <div>
-                    <h1 class="text-3xl font-bold">My Server</h1>
+                    <div class="flex items-end gap-3">
+                        <h1 class="text-2xl font-bold">{{ instanceDetail?.name }}</h1>
+                        <p class="text-zinc-500">{{ instanceDetail?.version }}</p>
+                    </div>
                     <p class="text-sm text-zinc-400">{{ upTime }}</p>
                 </div>
-                <StatusBadge size="lg" :status="serverStatus"/>
+                <div class="flex items-end gap-3">
+                    <StatusBadge size="xl" :status="serverStatus"/>
+                    <UButton 
+                        v-if="userIsAdmin"
+                        trailing-icon="i-lucide-chevron-right" 
+                        variant="ghost"
+                        color="neutral"
+                        to="/instance"
+                        :disabled="serverStatus !== 'offline'"
+                    >Change instance</UButton>
+                </div>
+            </div>
+            <div v-else>
+                <div class="flex items-center justify-between">
+                    <div>
+                        <div class="flex items-end gap-2.5 pb-1">
+                            <USkeleton class="h-8 w-[200px]" />
+                            <USkeleton class="h-5 w-[100px]" />
+                        </div>
+                            <USkeleton class="h-5 w-[310px]" />
+                    </div>
+                    <div class="flex items-end gap-3">
+                        <USkeleton class="h-6 w-[130px]" />
+                        <USkeleton class="h-6 w-[200px]" />
+                    </div>
+                </div>
             </div>
         </template>
         <template #default>

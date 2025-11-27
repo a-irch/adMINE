@@ -16,6 +16,20 @@ export const createInstanceRouter = (
     const instanceController = new InstanceController() 
     const mojangService = new MojangService()
 
+    router.get("/current", async (req : Request, res : Response) => {
+        try {
+            const id = instanceManager.getCurrent();
+            if (id === null) {
+                res.status(201).json(null)
+            } else {
+                const data = await instanceController.getServerById(id);
+                res.status(201).json(data)
+            }
+        } catch (error: any) {
+            res.status(400).json({ error: error.message });
+        }
+    })
+
     router.post("/:id/select", requireRole(ROLES.ADMIN), async (req : Request, res : Response) => {
         try {
             const id = Number(req.params.id);

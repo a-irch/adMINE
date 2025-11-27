@@ -1,8 +1,9 @@
 import { httpClient } from "./httpClient";
 
 export const instanceAPI = {
+    getCurrent : () => httpClient("/instance/current"),
     getVersions : () => httpClient("/instance/versions"),
-    getVersionsById : (id : number) => httpClient(`/instance/${id}/:id/details`),
+    getInstanceById : (id : number) => httpClient(`/instance/${id}/details`),
     getInstance : () => httpClient("/instance"),
     deleteInstance : (id : number, cleanFolder? : boolean) => httpClient("/instance", {
         method : "DELETE",

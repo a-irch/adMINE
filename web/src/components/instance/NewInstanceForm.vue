@@ -2,14 +2,16 @@
 import { useInstance } from '@/composables/useInstance';
 import type { VersionManifest } from '@admine/shared/types/mojang';
 import type { FormSubmitEvent, RadioGroupItem } from '@nuxt/ui'
-import { computed, onMounted, reactive, ref } from 'vue';
+import { reactive, ref, watch, onMounted, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import * as z from "zod"
 
     const router = useRouter();
 
     const schema = z.object({
-        name : z.string("Name is required"),
+        name : z.string()
+                .min(1, "Name is required")
+                .regex(/^[a-zA-Z0-9 ]+$/, 'Only letters, numbers and spaces are allowed'),
         folder : z.string(),
         version : z.string(),
         url : z.string(),
@@ -34,6 +36,15 @@ import * as z from "zod"
     const versions = ref<VersionManifest | null>(null);
     const allowSnapshot = ref<boolean>(false)
 
+    const folderEdited = ref(false);
+
+    const formatToFolderName = (input: string) => {
+        return input
+            .toLowerCase()
+            .trim()
+            .replace(/\s+/g, '_');
+    };
+
     const versionsTypes : RadioGroupItem[] = [
         { label: 'Release', description: 'Stable versions (Recommended)', value: false },
         { label: 'Snapshot', description: 'Testing versions (Unstable)', value: true }
@@ -55,6 +66,20 @@ import * as z from "zod"
             state.releaseTime = selected.releaseTime;
         }
     };
+
+    watch(() => state.name, (newVal) => {
+        if (!newVal) return;
+        const sanitized = newVal.replace(/[^a-zA-Z0-9 ]/g, '');
+
+        if (newVal !== sanitized) {
+            state.name = sanitized; 
+            return; 
+        }
+
+        if (!folderEdited.value) {
+            state.folder = formatToFolderName(sanitized);
+        }
+    });
 
     onMounted(async () => {
         versions.value = await getVersions();

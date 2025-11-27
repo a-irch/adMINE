@@ -1,11 +1,13 @@
-<script setup lang="ts">
+ <script setup lang="ts">
     const { current, items } = defineProps<{
         current : number | null, 
         items : any[],
         selectInstance : (id: number) => void,
-        deleteInstance : (id: number) => void
+        deleteInstance : (id: number) => void,
+        finishInstall : (id: number) => void
     }>();
 
+    
 </script>
 
 <template>
@@ -31,9 +33,16 @@
                 size="md" 
                 color="success" 
                 variant="outline" 
-                v-if="!(current !== null && current === item.id)"    
+                v-if="(item.status === 'READY')"    
                 @click="selectInstance(item.id)"
             />
+            <UButton 
+                size="md" 
+                color="warning" 
+                variant="outline" 
+                v-else  
+                @click="finishInstall(item.id)"
+            >Finish installation</UButton>
             <UButton 
                 icon="i-lucide-trash-2" 
                 size="md" 
