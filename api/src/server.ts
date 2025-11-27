@@ -44,12 +44,12 @@ processManager.on("console-output", (line: string) => {
 });
 
 const gameService = new GameService(rconManager);
-const playerService = new PlayerService(config.minecraft.serverPath, rconManager);
-const configService = new ConfigService(config.minecraft.serverPath);
+const playerService = new PlayerService("", rconManager);
+const configService = new ConfigService("");
 const serverMonitor = new ServerMonitor(processManager)
 
 const mcServer = new MinecraftServer(processManager, rconManager, configService)
-const instanceManager = new InstanceManager(mcServer);
+const instanceManager = new InstanceManager(mcServer, playerService, serverMonitor);
 const installerService = new InstallerService();
 
 const app = express();

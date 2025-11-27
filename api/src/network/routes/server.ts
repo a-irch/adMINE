@@ -14,8 +14,7 @@ export const createServerRouter = (mcServer: MinecraftServer): Router => {
     });
 
     router.post("/restart", async (req: Request, res : Response) => {
-        const { init_memory, max_memory } = req.body;
-        await mcServer.restart(init_memory, max_memory);
+        await mcServer.restart();
         res.status(202).json({ message: "Minecraft server restarting..." });
     });
 

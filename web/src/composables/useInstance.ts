@@ -3,7 +3,7 @@ import { instanceAPI } from "@/services/api/instanceAPI"
 import type { VersionManifest } from "@admine/shared/types/mojang"
 
 export const useInstance = () : {
-    getCurrent : () => Promise<{ id : number, name : string, version : string }>
+    getCurrent : () => Promise<{ id : number, name : string, version : string, initRam : number, maxRam : number }>
     getInstance : () => Promise<any>
     getInstanceById : (id : number) => Promise<any>
     getVersions : () => Promise<VersionManifest>

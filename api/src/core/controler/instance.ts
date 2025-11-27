@@ -29,7 +29,9 @@ export class InstanceController {
             id : servers.id, 
             name : servers.name, 
             version : servers.version,
-            status : servers.status
+            status : servers.status, 
+            initRam : servers.initRam,
+            maxRam : servers.maxRam,
         }).from(servers).where(eq(servers.id, id)).get();
     }
 

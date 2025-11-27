@@ -58,13 +58,13 @@ export class MinecraftServer extends EventEmitter {
         await this.rconManager.stopServer()
     }
 
-    async restart(init_memory: number, max_memory: number) {
+    async restart() {
         if (this.status !== "online") throw new Error("Server not online");
         this.setStatus("restarting")
         await this.rconManager.stopServer();
 
         this.processManager.once("offline", () => {
-            const args = `-Xmx${max_memory}m -Xms${init_memory}m`;
+            const args = `-Xmx${this.memory.max}m -Xms${this.memory.init}m`;
             this.processManager.start(args);
         });
     }

@@ -13,7 +13,6 @@ interface Config {
         serversFolder : string;
     }
     minecraft : {
-        serverPath: string;
         jarFile: string;
         rcon: {
             password : string;
@@ -35,7 +34,6 @@ const config : Config = {
         serversFolder : process.env.ADMINE_SERVERS_FOLDER || "servers"
     },
     minecraft : {
-        serverPath : process.env.SERVER_PATH || "/defaultMcServerPath",
         jarFile : process.env.JAR_FILE ||"server.jar",
         rcon: {
             password : process.env.RCON_PASSWORD || "",

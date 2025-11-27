@@ -4,7 +4,7 @@ import config from "../../config/config";
 
 export class ServerProcessManager extends EventEmitter {
     private process: ChildProcess | null = null;
-    private cwd : string = config.minecraft.serverPath;
+    private cwd : string = "";
 
     public start(memoryArgs: string): void {
         if (this.process) throw new Error("Server process already running");

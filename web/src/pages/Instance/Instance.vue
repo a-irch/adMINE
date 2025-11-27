@@ -68,6 +68,27 @@ import { useRouter } from 'vue-router';
                 />
             </div>
 
+            <!-- Skeleton -->
+            <div v-else>
+                <ul role="list" class="divide-y divide-default">
+                    <li 
+                        v-for="i in 5"
+                        :key="i"
+                        class="flex items-center justify-between gap-3 py-3 px-4 sm:px-6"
+                    >
+                    <div>
+                        <USkeleton class="h-8 w-[150px] mb-2"/>
+                        <USkeleton class="h-5 w-[200px]"/>
+                    </div>
+                    
+                    <div class="flex gap-4">
+                        <USkeleton class="h-10 w-[100px]"/>
+                        <USkeleton class="h-10 w-[40px]"/>
+                    </div>
+                    </li>
+                </ul>
+            </div>
+
         </template>
     </UCard>
 </template>

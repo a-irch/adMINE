@@ -10,7 +10,8 @@ export class ConfigService extends BaseService {
         this.path = `${serverPath}/server.properties`;
     }
 
-    public getParsedProperties(): ServerProperties {
+    public getParsedProperties(): ServerProperties | any {
+        if (!this.path || this.path === "/server.properties") return {};
         try {
             const result: Record<string, any> = {};
             const data = readFileSync(this.path, "utf8");

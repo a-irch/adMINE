@@ -16,6 +16,7 @@ export class ServerMonitor extends EventEmitter {
     private interval: NodeJS.Timeout | null = null;
     private memoryHistory: MemoryHistory[] = [];
     private cpuHistory: CPUHistory[] = [];
+    private currentServerPath: string = "";
 
     constructor(private readonly serverProcess : ServerProcessManager) {
         super();
@@ -78,10 +79,14 @@ export class ServerMonitor extends EventEmitter {
           serverJar: 0,
           maps: [],
         }
+
+        if (!this.currentServerPath) {
+            return data; 
+        }
     
-        const files = readdirSync(config.minecraft.serverPath)
+        const files = readdirSync(this.currentServerPath)
         for (const file of files) {
-          const filePath = path.join(config.minecraft.serverPath, file)
+          const filePath = path.join(this.currentServerPath, file)
           const stat = statSync(filePath)
     
           if (stat.isDirectory()) {
@@ -132,4 +137,8 @@ export class ServerMonitor extends EventEmitter {
         this.cpuHistory = this.cpuHistory.filter((e) => e.date.getTime() > cutoff);
         this.memoryHistory = this.memoryHistory.filter((e) => e.date.getTime() > cutoff);
       }
+
+      public setServerPath(path: string) {
+        this.currentServerPath = path;
+    }
 }
