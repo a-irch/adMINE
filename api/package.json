@@ -5,7 +5,14 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "ts-node-dev --respawn src/server.ts | npx pino-pretty"
+
+    "dev": "ts-node-dev --respawn src/server.ts | npx pino-pretty",
+    "dev:clean" : "tsx script/clean_dev.ts",
+    "dev:reset" : "npm run dev:clean && npm run db:init",
+
+    "db:push": "drizzle-kit generate && drizzle-kit push",
+    "db:seed": "tsx script/init_db.ts",
+    "db:init": "npm run db:push && npm run db:seed"
   },
   "keywords": [],
   "author": "",
