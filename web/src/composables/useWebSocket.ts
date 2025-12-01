@@ -1,6 +1,5 @@
 import { onMounted, onUnmounted, ref, type Ref } from "vue";
-import { config } from "../../project_config";
-import { io, Socket } from "socket.io-client";
+import { Socket } from "socket.io-client";
 import type { ServerStatus, ServerStatusChange, ResourcesUsage, StorageDistribution, ResourcesHistory, MemoryHistory, CPUHistory} from '@admine/shared/types/server' 
 import { type PlayerList } from "@admine/shared/types/game";
 import { connectSocket, getSocket } from "@/services/socket/socketService";
