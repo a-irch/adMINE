@@ -1,6 +1,7 @@
 import { ChildProcess, spawn } from "child_process";
 import EventEmitter from "events";
 import config from "../../config/config";
+import { ADMINE } from "../../config/constants";
 
 export class ServerProcessManager extends EventEmitter {
     private process: ChildProcess | null = null;
@@ -10,7 +11,7 @@ export class ServerProcessManager extends EventEmitter {
         if (this.process) throw new Error("Server process already running");
 
         this.emit("starting");
-        const args = [...memoryArgs.split(" "), "-jar", config.minecraft.jarFile, "nogui"];
+        const args = [...memoryArgs.split(" "), "-jar", ADMINE.SERVER_JAR_NAME, "nogui"];
         this.process = spawn(config.javaPath, args, { cwd: this.cwd });
         this.process.stdout?.on("data", (data: Buffer) => {
             const log = data.toString();

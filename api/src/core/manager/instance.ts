@@ -7,6 +7,7 @@ import config from "../../config/config";
 import logger from "../../config/logger";
 import { PlayerService } from "../services/player";
 import { ServerMonitor } from "../services/monitor";
+import { ADMINE } from "../../config/constants";
 
 export class InstanceManager {
     private currentServer : number | null = null;
@@ -22,7 +23,7 @@ export class InstanceManager {
 
         if (!server) throw new Error("This server doesn't exists !");
 
-        const serverPath = path.join(config.admine.homeFolder, config.admine.serversFolder, server.folder);
+        const serverPath = path.join(config.adMINE_root, ADMINE.SERVERS_FOLDER, server.folder);
 
         try  { 
             await this.mcServer.loadInstance(serverPath, server.passwordRCON, server.initRam, server.maxRam)

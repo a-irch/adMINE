@@ -5,6 +5,7 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
+    "build": "rm -rf dist && tsc",
 
     "dev": "ts-node-dev --respawn src/server.ts | npx pino-pretty",
     "dev:clean" : "tsx script/clean_dev.ts",
@@ -14,11 +15,12 @@
     "db:seed": "tsx script/init_db.ts",
     "db:init": "npm run db:push && npm run db:seed"
   },
+  "outDir": "./dist",
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@admine/shared": "^1.0.0",
+    "@admine/shared": "*",
     "@types/cors": "^2.8.19",
     "@types/pino": "^7.0.4",
     "@types/socket.io": "^3.0.1",

@@ -3,12 +3,15 @@
   "version": "1.0.0",
   "description": "Web GUI for Minecraft server deployment and administration.",
   "workspaces": [
-    "./*"
+    "api",
+    "web",
+    "shared"
   ],
   "scripts": {
     "dev:api": "npm run dev --workspace=api",
     "dev:web": "npm run dev --workspace=web",
-    "dev": "concurrently \"npm:dev:api\" \"npm:dev:web\""
+    "dev": "concurrently \"npm:dev:api\" \"npm:dev:web\"",
+    "build": "npm run build --workspaces"
   },
   "repository": {
     "type": "git",

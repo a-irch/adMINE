@@ -7,12 +7,13 @@ import { servers } from "../../db/schema";
 import { generatePassword } from "../../util/password";
 import { eq } from "drizzle-orm";
 import { ConfigService } from "../services/config";
+import { ADMINE, RCON } from "../../config/constants";
 
 export class InstanceController {
     private serversFolder : string;
 
     constructor() {
-        this.serversFolder = path.join(config.admine.homeFolder, config.admine.serversFolder);
+        this.serversFolder = path.join(config.adMINE_root, ADMINE.SERVERS_FOLDER);
     }
 
     public async getAllServers() {
@@ -96,10 +97,10 @@ export class InstanceController {
         const props = configService.getParsedProperties() || {};
 
         props['enable-rcon'] = true;
-        props['rcon.port'] = config.minecraft.rcon.port;
+        props['rcon.port'] = RCON.PORT;
         props['rcon.password'] = server.passwordRCON;
         props['motd'] = `${server.name} - Hosted by adMINE`;
-        props['level-name'] = "maps/world";
+        props['level-name'] = `${ADMINE.MAP_FOLDER}/${ADMINE.DEFAULT_WORLD_NAME}`;
 
         configService.writeProperties(props);
 

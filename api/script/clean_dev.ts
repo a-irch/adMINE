@@ -4,9 +4,10 @@ import config from '../src/config/config';
 import { db } from '../src/db';
 import { refreshToken, servers, users } from '../src/db/schema';
 import Database from 'better-sqlite3';
+import { ADMINE } from '../src/config/constants';
 
-const dbPath = path.join(config.admine.homeFolder, config.admine.dbFile);
-const serversPath = path.join(config.admine.homeFolder, config.admine.serversFolder);
+const dbPath = path.join(config.adMINE_root, ADMINE.DATABASE_FILE);
+const serversPath = path.join(config.adMINE_root, ADMINE.SERVERS_FOLDER);
 const sqlite = new Database(dbPath);
 
 const cleanDev = async () => {
