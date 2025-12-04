@@ -11,10 +11,8 @@ RUN npm install
 
 COPY . .
 
-WORKDIR /app/web
-
 ENV VITE_API_URL=/api
-RUN npm run build
+RUN npx vite build
 
 # ========== RUN ==========
 FROM nginx:alpine
