@@ -12,7 +12,7 @@ export const users = sqliteTable("users", {
 	username: text().notNull(),
 	passwordHash: text("password_hash").notNull(),
 	role: text().default("operator").notNull(),
-	changePassword: integer("change_password").default(true),
+	changePassword: integer("change_password").default(1),
 },
 (table) => [
 	uniqueIndex("users_username_unique").on(table.username),
