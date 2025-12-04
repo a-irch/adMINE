@@ -11,6 +11,8 @@ RUN npm install
 
 COPY . .
 
+WORKDIR /app/web
+
 ENV VITE_API_URL=/api
 RUN npx vite build
 
