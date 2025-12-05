@@ -7,6 +7,7 @@ import { ROLES } from "@admine/shared/types/user";
 import { InstallerService } from "../../core/services/installer";
 import path from "path";
 import config from "../../config/config";
+import { ADMINE } from "../../config/constants";
 
 export const createInstanceRouter = (
     instanceManager : InstanceManager,
@@ -94,7 +95,7 @@ export const createInstanceRouter = (
         );
 
         const downloadUrl = await mojangService.getServerJarUrl(url);
-        const jarDestination = path.join(config.admine.homeFolder, config.admine.serversFolder, folder) 
+        const jarDestination = path.join(config.adMINE_root, ADMINE.SERVERS_FOLDER, folder) 
 
         installerService.installInstance(Number(newInstance?.lastInsertRowid), jarDestination, downloadUrl);
 

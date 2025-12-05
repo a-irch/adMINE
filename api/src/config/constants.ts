@@ -4,13 +4,19 @@ export const AUTH = {
     REFRESH_TOKEN_DURATION_DAYS : 7
 };
 
-export const INSTANCE = {
-    JAR_NAME : "server.jar"
+export const ADMINE = {
+    DATABASE_FILE : "datas.db",
+    SERVERS_FOLDER : "servers",
+    SERVER_JAR_NAME : "server.jar", 
+    MAP_FOLDER : "maps",
+    DEFAULT_WORLD_NAME : "world"
 }
 
 export const RCON = {
     RECONNECT_ATTEMPT : 5,
-    RECONNECT_DELAY : 3000
+    RECONNECT_DELAY : 3000,
+    PORT : 25575,
+    HOST : "localhost"
 };
 
 export const CONSOLE = {

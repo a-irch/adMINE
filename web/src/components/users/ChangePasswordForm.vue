@@ -2,7 +2,7 @@
 import { useAuth } from "@/composables/useAuth";
 import type { FormSubmitEvent } from "@nuxt/ui";
 import { computed, reactive, ref } from "vue";
-import { useRouter, type Router } from "vue-router";
+import { useRouter } from "vue-router";
 import * as z from "zod"
 
     const { changePassword } = useAuth();

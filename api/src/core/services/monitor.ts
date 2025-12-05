@@ -1,6 +1,6 @@
 import { EventEmitter } from "stream";
 import { ServerProcessManager } from "../manager/server_process";
-import { MONITORING, POLLING_TIME } from "../../config/constants";
+import { ADMINE, MONITORING, POLLING_TIME } from "../../config/constants";
 import { CPUHistory, MemoryHistory, ResourcesHistory, StorageDistribution } from "@admine/shared/types/server";
 import pidusage from "pidusage";
 import config from "../../config/config";
@@ -91,7 +91,7 @@ export class ServerMonitor extends EventEmitter {
     
           if (stat.isDirectory()) {
             switch (file) {
-              case 'maps': {
+              case ADMINE.MAP_FOLDER: {
                 const maps = readdirSync(filePath)
                 for (const mapName of maps) {
                   const mapPath = path.join(filePath, mapName)

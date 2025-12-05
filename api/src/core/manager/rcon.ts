@@ -6,7 +6,7 @@ import { RCON } from "../../config/constants";
 export class RconManager {
     private rcon: Rcon | null = null;
     public isConnected = false;
-    private rcon_password : string = config.minecraft.rcon.password
+    private rcon_password : string = ""
 
     public async connect(): Promise<void> {
         if (this.rcon) {
@@ -14,8 +14,8 @@ export class RconManager {
             this.rcon = null;
         }
         this.rcon = new Rcon({
-            host : config.minecraft.rcon.host,
-            port : config.minecraft.rcon.port,
+            host : RCON.HOST,
+            port : RCON.PORT,
             password: this.rcon_password
         });
         await this.rcon.connect();

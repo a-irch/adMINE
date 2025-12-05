@@ -1,0 +1,37 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    container_name: admine_api
+    restart: always
+    environment:
+      - JWT_SECRET=changethissecret
+      - JWT_REFRESH_SECRET=changethisonetoo
+      - JAVA_PATH=/usr/bin/java
+    ports:
+      - "25565:25565"
+    volumes:
+      - admine_data:/adMINE/data
+    networks:
+      - admine-network
+
+  frontend:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    container_name: admine_web
+    restart: always
+    ports:
+      - "8080:80"    
+    depends_on:
+      - backend
+    networks:
+      - admine-network
+
+volumes:
+  admine_data:
+
+networks:
+  admine-network:
+    driver: bridge

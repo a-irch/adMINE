@@ -9,7 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@admine/shared": "^1.0.0",
+    "@admine/shared": "*",
     "@nuxt/ui": "^4.0.1",
     "@unovis/ts": "^1.6.1",
     "@unovis/vue": "^1.6.1",

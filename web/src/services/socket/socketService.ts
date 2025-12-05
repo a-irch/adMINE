@@ -7,7 +7,9 @@ export const getSocket = (): Socket => {
   if (!socket) {
     const token = localStorage.getItem("accessToken");
 
-    socket = io(config.API_URL, {
+    const connectionUrl = config.API_URL.startsWith('/') ? '/' : config.API_URL;
+
+    socket = io(connectionUrl, {
       autoConnect: false,
       auth: {
         token,

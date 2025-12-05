@@ -4,7 +4,7 @@ import { MojangService } from "./mojang";
 import * as fs from "fs"
 import { finished } from "stream/promises";
 import path from "path";
-import { INSTANCE } from "../../config/constants";
+import { ADMINE } from "../../config/constants";
 import { db } from "../../db";
 import { servers } from "../../db/schema";
 import { eq } from "drizzle-orm";
@@ -20,7 +20,7 @@ export class InstallerService extends EventEmitter{
         logger.info("Starting download for new instance at " + destination);
 
         try {
-            await this.downloadFile(downloadUrl, path.join(destination, INSTANCE.JAR_NAME));
+            await this.downloadFile(downloadUrl, path.join(destination, ADMINE.SERVER_JAR_NAME));
 
             await this.updateStatus(id, "INSTALLING");
             logger.info(`New Instance download completed successfully.`);
@@ -60,7 +60,7 @@ export class InstallerService extends EventEmitter{
 
     private async runFirstBoot (cwd : string) : Promise<void> {
         return new Promise((resolve, reject) => {
-            const process = spawn(config.javaPath, ["-jar", INSTANCE.JAR_NAME, "nogui"], {
+            const process = spawn(config.javaPath, ["-jar", ADMINE.SERVER_JAR_NAME, "nogui"], {
                 cwd: cwd,
                 stdio: 'ignore'
             });

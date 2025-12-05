@@ -2,9 +2,8 @@
 import { useInstance } from '@/composables/useInstance';
 import { useWebSocket } from '@/composables/useWebSocket';
 import type { StepperItem } from '@nuxt/ui';
-import { item } from '@unovis/ts/components/bullet-legend/style';
 import { computed, onMounted, ref, watch } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { useRouter } from 'vue-router';
 
     const router = useRouter();
     const { acceptEULA, getInstanceById, selectInstance } = useInstance();

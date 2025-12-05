@@ -2,14 +2,14 @@
     import { computed, onMounted, ref } from "vue";
     import { useWebSocket } from '@/composables/useWebSocket'
     import StatusBadge from "../components/minecraft_server/StatusBadge.vue";
-    import { formatMinecraftTime } from "@admine/shared/utils/format";
+    /* import { formatMinecraftTime } from "@admine/shared/utils/format"; */
     import { useServerControls } from "@/composables/useServerControls";
     import { ROLES } from "@admine/shared/types/user";
     import { useInstance } from "@/composables/useInstance";
 
     const toast = useToast();
 
-    const { serverStatus, statusChange, memoryUsage, cpuUsage, playerList, gameTime, storageDistribution } = useWebSocket();
+    const { serverStatus, statusChange, memoryUsage, cpuUsage, playerList, storageDistribution } = useWebSocket();
     const { getCurrent } = useInstance();
     const { startServer, stopServer, restartServer } = useServerControls(toast.add);
 
@@ -29,7 +29,7 @@
         return `${serverStatus.value} since ${new Date(statusChange.value).toLocaleString()}`
     })
 
-    const formattedTime = computed(() => formatMinecraftTime(gameTime.value))
+    /* const formattedTime = computed(() => formatMinecraftTime(gameTime.value)) */
 
     onMounted(async() => {
         const data = await getCurrent();

@@ -5,13 +5,20 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "ts-node-dev --respawn src/server.ts | npx pino-pretty"
+    "build": "rm -rf dist && tsc && tsc-alias",
+    "dev": "ts-node-dev --respawn src/server.ts | npx pino-pretty",
+    "dev:clean": "tsx script/clean_dev.ts",
+    "dev:reset": "npm run dev:clean && npm run db:init",
+    "db:push": "drizzle-kit generate && drizzle-kit push",
+    "db:seed": "tsx script/init_db.ts",
+    "db:init": "npm run db:push && npm run db:seed"
   },
+  "outDir": "./dist",
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@admine/shared": "^1.0.0",
+    "@admine/shared": "*",
     "@types/cors": "^2.8.19",
     "@types/pino": "^7.0.4",
     "@types/socket.io": "^3.0.1",
@@ -38,6 +45,7 @@
     "@types/node": "^24.7.0",
     "@types/pidusage": "^2.0.5",
     "ts-node-dev": "^2.0.0",
+    "tsc-alias": "^1.8.16",
     "tsx": "^4.20.6",
     "typescript": "^5.9.3"
   }

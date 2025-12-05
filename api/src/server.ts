@@ -84,5 +84,5 @@ io.use(socketAuth);
 new WebSocketManager(io, mcServer, serverMonitor, consoleService, gameService, installerService);
 
 server.listen(config.port, () => {
-    logger.info(`Service started. API and WebSocket listening on port ${config.port}`);
+    logger.info(`adMINE backend service v${config.version} listening on port ${config.port}`);
 });
