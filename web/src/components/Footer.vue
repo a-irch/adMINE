@@ -1,7 +1,13 @@
+<script setup lang="ts">
+import { config } from '../../project_config';
+
+</script>
 <template>
   <UFooter>
     <template #left>
       <p class="text-sm text-muted">
+        adMINE v{{ config.VERSION }}
+        <br />
         Built with Nuxt UI • © {{ new Date().getFullYear() }}
         <br />
         Licensed under

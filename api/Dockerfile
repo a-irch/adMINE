@@ -27,6 +27,7 @@ RUN mkdir -p servers
 COPY --from=builder /build/db/datas.db datas.db
 
 ENV ADMINE_HOME_FOLDER="/adMINE/data"
+ENV APP_VERSION="0.1"
 
 WORKDIR /adMINE/app
 

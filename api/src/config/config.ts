@@ -8,6 +8,7 @@ interface Config {
     port: number; 
     javaPath: string;
     adMINE_root : string;
+    version: string;
 }
 
 
@@ -17,7 +18,7 @@ const config : Config = {
     port : Number(process.env.PORT) || 3000,
     javaPath : process.env.JAVA_PATH || "java",
     adMINE_root : process.env.ADMINE_HOME_FOLDER || "/var/adMINE",
-    
+    version: process.env.APP_VERSION || "DEV"
 }
 
 export default config;
