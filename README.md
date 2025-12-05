@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <img src="homepage.png" style="width : 40%"/>
+  <img src="homepage.png" style="width : 60%"/>
 </p>
 
 # Overview
@@ -55,7 +55,7 @@ docker run -d \
 </details>
 
 <details>
-<summary><h2>2 - Splitted setup</h2></summary>
+<summary><h2>2 - Splitted docker setup</h2></summary>
 
 For advanced or scalable environments :
 
