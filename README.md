@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <img src="homepage.png" style="width : 60%"/>
+  <img src="homepage.png" style="width : 75%"/>
 </p>
 
 # Overview
